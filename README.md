@@ -20,7 +20,8 @@ not started yet.
 - `tools/character3d/` — the generate-then-refine character pipeline and its
   QA renders.
 - `tools/portraits/` — portrait generation driver.
-- `docs/` — reserved.
+- `docs/` — the Aftergrove high-level design source of truth (`Aftergrove.odt`,
+  with a rendered `Aftergrove.md` mirror).
 
 ## Character pipeline (Wren)
 
