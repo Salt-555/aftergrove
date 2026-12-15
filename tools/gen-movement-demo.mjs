@@ -69,7 +69,7 @@ const scene = {
     wall: { type: 'standard', color: '#9a958a', roughness: 0.9, metalness: 0 },
     step: { type: 'standard', color: '#a8a294', roughness: 0.9, metalness: 0 },
   },
-  physics: { gravity: { x: 0, y: -20, z: 0 } },
+  physics: { gravity: { x: 0, y: 20, z: 0 } },
   entities: [
     {
       id: 'ground',

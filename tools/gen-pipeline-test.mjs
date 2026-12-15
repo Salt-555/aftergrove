@@ -84,7 +84,7 @@ const scene = {
     slab: { type: 'standard', color: '#9a958a', roughness: 0.9, metalness: 0 },
   },
   // Physics world (zone pattern): declared => the build vendors rapier.
-  physics: { gravity: { x: 0, y: -20, z: 0 } },
+  physics: { gravity: { x: 0, y: 20, z: 0 } },
   entities: [
     {
       id: 'ground',
