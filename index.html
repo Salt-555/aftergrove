@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>aftergrove — pipeline test</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #0a0e14; overflow: hidden; }
+    /* The engine renders into #engine-canvas (hidden, full-size so its
+       layout-driven sizing stays correct). The visible frame is #display,
+       a 2D canvas showing the game-side pixelate composite of it. */
+    #engine-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; visibility: hidden; }
+    #display { position: fixed; inset: 0; width: 100vw; height: 100vh; image-rendering: pixelated; }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "recast-navigation": "/node_modules/recast-navigation/index.mjs",
+        "recast-navigation/generators": "/node_modules/recast-navigation/generators.mjs",
+        "@recast-navigation/core": "/node_modules/@recast-navigation/core/dist/index.mjs",
+        "@recast-navigation/generators": "/node_modules/@recast-navigation/generators/dist/index.mjs",
+        "@recast-navigation/wasm": "/node_modules/@recast-navigation/wasm/dist/recast-navigation.wasm-compat.js",
+        "lylla-engine": "/node_modules/lylla-engine/src/index.js",
+        "three": "/node_modules/three/build/three.module.js",
+        "three/webgpu": "/node_modules/three/build/three.webgpu.js",
+        "three/tsl": "/node_modules/three/build/three.tsl.js",
+        "three/": "/node_modules/three/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <canvas id="engine-canvas"></canvas>
+  <canvas id="display"></canvas>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

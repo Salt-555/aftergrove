@@ -1,0 +1,10 @@
+{
+  "assets": {
+    "wren": {
+      "kind": "model",
+      "format": "glb",
+      "src": "assets/models/wren.glb",
+      "scale": 2
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "id": "aftergrove",
+  "name": "aftergrove",
+  "boot": {
+    "entryScene": "scenes/pipeline-test.json"
+  },
+  "scenes": [
+    {
+      "id": "pipeline-test",
+      "path": "scenes/pipeline-test.json",
+      "name": "pipeline-test"
+    }
+  ],
+  "archetypesDir": "assets/archetypes",
+  "gameLoop": {
+    "fixedDt": 0.016666666666666666,
+    "maxDelta": 0.1
+  }
+}

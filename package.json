@@ -1,0 +1,18 @@
+{
+  "name": "lylla-aftergrove",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "aftergrove — a Lylla game (cozy post-apocalyptic town + wasteland).",
+  "scripts": {
+    "dev": "node test/serve.js 8133",
+    "test": "playwright test",
+    "check": "playwright test"
+  },
+  "dependencies": {
+    "lylla-engine": "*"
+  },
+  "devDependencies": {
+    "playwright": "1.62.1"
+  }
+}

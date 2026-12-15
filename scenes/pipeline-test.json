@@ -1,0 +1,195 @@
+{
+ "version": 3,
+ "nextEntityId": 100,
+ "materials": {
+  "ground": {
+   "type": "standard",
+   "color": "#77804f",
+   "roughness": 0.95,
+   "metalness": 0
+  },
+  "crate": {
+   "type": "standard",
+   "color": "#8a6b45",
+   "roughness": 0.85,
+   "metalness": 0
+  },
+  "slab": {
+   "type": "standard",
+   "color": "#9a958a",
+   "roughness": 0.9,
+   "metalness": 0
+  }
+ },
+ "entities": [
+  {
+   "id": "ground",
+   "name": "ground (60 m test field)",
+   "tags": [
+    "floor"
+   ],
+   "components": {
+    "transform": {
+     "x": 0,
+     "y": -0.05,
+     "z": 0,
+     "scale": [
+      60,
+      0.1,
+      60
+     ]
+    },
+    "render": {
+     "mesh": "box",
+     "material": "ground",
+     "castShadow": false,
+     "receiveShadow": true
+    }
+   }
+  },
+  {
+   "id": "wren",
+   "name": "Wren (pipeline test)",
+   "components": {
+    "transform": {
+     "x": 0,
+     "y": 0.87,
+     "z": 0
+    },
+    "render": {
+     "modelName": "model/wren",
+     "castShadow": true
+    }
+   }
+  },
+  {
+   "id": "camera",
+   "name": "camera (iso follow)",
+   "layer": "camera",
+   "components": {
+    "transform": {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    "camera": {
+     "fov": 50,
+     "near": 0.1,
+     "far": 300,
+     "mode": "third-person-follow",
+     "focus": "wren",
+     "active": true,
+     "yaw": 45,
+     "distance": 6,
+     "height": 7
+    }
+   }
+  },
+  {
+   "id": "hemi-light",
+   "name": "day hemisphere",
+   "components": {
+    "transform": {
+     "x": 0,
+     "y": 40,
+     "z": 0
+    },
+    "light": {
+     "type": "hemisphere",
+     "color": "#cfe4f5",
+     "groundColor": "#77694f",
+     "intensity": 1
+    }
+   }
+  },
+  {
+   "id": "sun",
+   "name": "sun (day key)",
+   "components": {
+    "transform": {
+     "x": 40,
+     "y": 60,
+     "z": 20
+    },
+    "light": {
+     "type": "directional",
+     "color": "#fff2dc",
+     "intensity": 2.6,
+     "castShadow": true,
+     "shadowMapSize": 2048,
+     "direction": [
+      -20,
+      -60,
+      -15
+     ]
+    }
+   }
+  },
+  {
+   "id": "crate-1",
+   "name": "crate (0.7 m scale ref)",
+   "components": {
+    "transform": {
+     "x": 1.8,
+     "y": 0.35,
+     "z": -1.2,
+     "scale": [
+      0.7,
+      0.7,
+      0.7
+     ]
+    },
+    "render": {
+     "mesh": "box",
+     "material": "crate",
+     "castShadow": true,
+     "receiveShadow": true
+    }
+   }
+  },
+  {
+   "id": "crate-2",
+   "name": "crate (0.6 m scale ref)",
+   "components": {
+    "transform": {
+     "x": 2.5,
+     "y": 0.3,
+     "z": -0.5,
+     "scale": [
+      0.6,
+      0.6,
+      0.6
+     ]
+    },
+    "render": {
+     "mesh": "box",
+     "material": "crate",
+     "castShadow": true,
+     "receiveShadow": true
+    }
+   }
+  },
+  {
+   "id": "slab-1",
+   "name": "low slab (1.2 m scale ref)",
+   "components": {
+    "transform": {
+     "x": -1.7,
+     "y": 0.6,
+     "z": 0.9,
+     "scale": [
+      0.3,
+      1.2,
+      2.4
+     ]
+    },
+    "render": {
+     "mesh": "box",
+     "material": "slab",
+     "castShadow": true,
+     "receiveShadow": true
+    }
+   }
+  }
+ ]
+}

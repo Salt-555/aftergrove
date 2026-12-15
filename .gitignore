@@ -17,6 +17,18 @@ __pycache__/
 # Node
 node_modules/
 
+# Runtime model copies (source of truth: tools/character3d/decim/, tracked;
+# see plans/INTAKE.md for the copy command after a fresh clone)
+assets/models/*.glb
+
+# Playwright / test artifacts
+test-results/
+playwright-report/
+
+# Build outputs (built inside the engine repo, never here)
+build/
+dist/
+
 # OS
 .DS_Store
 Thumbs.db
