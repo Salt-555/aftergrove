@@ -21,6 +21,13 @@
    "metalness": 0
   }
  },
+ "physics": {
+  "gravity": {
+   "x": 0,
+   "y": -20,
+   "z": 0
+  }
+ },
  "entities": [
   {
    "id": "ground",
@@ -44,22 +51,75 @@
      "material": "ground",
      "castShadow": false,
      "receiveShadow": true
+    },
+    "collider": {
+     "shape": "box",
+     "hx": 30,
+     "hy": 0.05,
+     "hz": 30
     }
    }
   },
   {
-   "id": "wren",
-   "name": "Wren (pipeline test)",
+   "id": "wren-physics",
+   "name": "Wren physics proxy (collider-only, never drawn)",
    "components": {
     "transform": {
      "x": 0,
      "y": 0.87,
      "z": 0
     },
+    "collider": {
+     "shape": "pill",
+     "radius": 0.35,
+     "height": 1.8,
+     "center": [
+      0,
+      0.030000000000000027,
+      0
+     ]
+    },
+    "character-controller": {
+     "moveSpeed": 3.4,
+     "slopeLimitDeg": 50,
+     "stepHeight": 0.35,
+     "snapDist": 0.3
+    },
+    "scripts": [
+     {
+      "name": "controller"
+     }
+    ]
+   }
+  },
+  {
+   "id": "wren",
+   "name": "Wren (visual, parented to physics proxy)",
+   "parent": "wren-physics",
+   "components": {
+    "transform": {
+     "x": 0,
+     "y": 0,
+     "z": 0,
+     "rot": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+     }
+    },
     "render": {
      "modelName": "model/wren",
      "castShadow": true
-    }
+    },
+    "scripts": [
+     {
+      "name": "move",
+      "params": {
+       "turnRateDeg": 540,
+       "proxy": "wren-physics"
+      }
+     }
+    ]
    }
   },
   {
@@ -144,6 +204,12 @@
      "material": "crate",
      "castShadow": true,
      "receiveShadow": true
+    },
+    "collider": {
+     "shape": "box",
+     "hx": 0.35,
+     "hy": 0.35,
+     "hz": 0.35
     }
    }
   },
@@ -166,6 +232,12 @@
      "material": "crate",
      "castShadow": true,
      "receiveShadow": true
+    },
+    "collider": {
+     "shape": "box",
+     "hx": 0.3,
+     "hy": 0.3,
+     "hz": 0.3
     }
    }
   },
@@ -188,6 +260,12 @@
      "material": "slab",
      "castShadow": true,
      "receiveShadow": true
+    },
+    "collider": {
+     "shape": "box",
+     "hx": 0.15,
+     "hy": 0.6,
+     "hz": 1.2
     }
    }
   }

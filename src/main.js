@@ -5,6 +5,13 @@
  * filter for stylization" + "Isometric view like fallout 2"):
  *   Wren GLB (manifest model) -> iso follow camera -> pixelate composite.
  *
+ * PHASE 2 — ISOMETRIC CONTROL: Wren walks (WASD/left stick) via the engine's
+ * designed seams only: input.json 'move' (vector2) -> scripts/move.js reads
+ * api.input.worldVector (screen-relative, live camera yaw) -> api.physics.
+ * setControllerIntent -> builtin 'controller' sweeps the kinematic body;
+ * move.js also smooth-turns her facing. The camera is the scene's pinned-yaw
+ * third-person-follow on 'wren' — rigid iso tracking, engine-driven.
+ *
  * PIXELATE NOTE: the engine post chain is TSL-only — custom GLSL passes are
  * rejected loudly until WEBGPU-MIGRATION W4 (postfx.js buildNode default arm).
  * three's RenderPixelatedPass is a classic WebGL Pass and cannot join that
@@ -18,10 +25,12 @@
  */
 import { createGame, Renderer, resolvePlayPost } from 'lylla-engine'
 import * as THREE from 'three'
+import moveScript from '../scripts/move.js'
 
 window.__boot = null
 window.__game = null
 window.__renderer = null
+window.__api = null
 
 async function boot() {
   const project = await (await fetch('./project.json')).json()
@@ -42,6 +51,16 @@ async function boot() {
   } catch { /* tuning absent = defaults */ }
   // Pixel size is a FLOAT tunable (1.5 = double the linear resolution of 3).
   const PIXEL = Math.max(0.5, Number(tuning.pixelSize) || 3)
+
+  // INPUT PROFILE (OD-3 host-side loader): the authored action map lives in
+  // input.json at the game root (vends into builds). Absent file = legal
+  // no-op; WITHOUT a profile createGame makes api.input.* no-op LOUDLY, so a
+  // missing file shows up as console noise, never as silent dead controls.
+  let inputProfile = null
+  try {
+    const iRes = await fetch('./input.json')
+    if (iRes.ok) inputProfile = await iRes.json()
+  } catch { /* absent = legal */ }
 
   const engineCanvas = document.getElementById('engine-canvas')
   const display = document.getElementById('display')
@@ -83,12 +102,22 @@ async function boot() {
     scene,
     // This game's OWN persistence namespace (api.settings/api.save keying).
     gameKey: 'aftergrove',
+    // Authored action map (input.json v2): 'move' vector2 feeds the move
+    // script's api.input.worldVector (screen-relative via live camera yaw).
+    inputProfile,
+    // Game-form scripts keyed by the name scenes reference in
+    // components.scripts. 'move' is listed before builtin 'controller' in
+    // the scene (same-phase array order: intent written, then consumed).
+    scripts: { move: moveScript },
     // Camera driver handle (unified 'camera' COMPONENT is engine-driven).
     camera: {
       setFocus: (id) => renderer.setFocus(id),
       setPreset: (name, args) => renderer.setCameraPreset(name, args),
     },
     onFrame: (api, loop) => {
+      // Probe seam: the headless control probe reads entities/physics state
+      // through this (same pattern as __boot/__game/__renderer).
+      if (!window.__api) window.__api = api
       renderer.render(api, loop)
       // PIXELATE COMPOSITE — same-task readback: the engine's native low-res
       // buffer nearest-upscaled into the display's device-pixel backing.

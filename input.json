@@ -1,0 +1,34 @@
+{
+  "version": 2,
+  "maps": [
+    {
+      "name": "gameplay",
+      "priority": 10,
+      "actions": {
+        "move": {
+          "label": "Move",
+          "valueType": "vector2",
+          "bindings": [
+            {
+              "id": "mv-kb",
+              "composite": "vector2",
+              "parts": {
+                "up": { "control": "key:KeyW" },
+                "down": { "control": "key:KeyS" },
+                "left": { "control": "key:KeyA" },
+                "right": { "control": "key:KeyD" }
+              }
+            },
+            {
+              "id": "mv-pad",
+              "control": "pad.stick",
+              "player": 0,
+              "stick": "left",
+              "valueType": "vector2"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
