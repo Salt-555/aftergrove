@@ -16,12 +16,13 @@
  * rejected loudly until WEBGPU-MIGRATION W4 (postfx.js buildNode default arm).
  * three's RenderPixelatedPass is a classic WebGL Pass and cannot join that
  * chain either. So the pixelated look is composited GAME-SIDE with TRUE
- * low-res semantics (RenderPixelatedPass's own): the engine canvas's CSS box
- * IS the low-res target (viewport/pixelSize), the engine renders natively at
- * that resolution, and one nearest-upscale blit lands it on the visible
- * canvas at device-pixel size. No minification filter anywhere, so blocks
- * stay hard-edged at fractional pixel sizes (a downsample-then-upscale
- * composite blurred them at 1.5). Backend-agnostic (WebGPU or WebGL2).
+ * low-res semantics: the engine renders at a LOCKED stylized internal
+ * resolution (resWidth × resHeight), pinned by sizing the canvas CSS box to
+ * RES/devicePixelRatio so its drawing buffer is exactly RES at ANY window
+ * size / browser zoom / dpr, and one nearest-upscale blit lands it letterboxed
+ * on the visible canvas. The resolution no longer drifts with the window — the
+ * stylized look is fixed. No minification filter anywhere, so blocks stay
+ * hard-edged. Backend-agnostic (WebGPU or WebGL2).
  */
 import { createGame, Renderer, resolvePlayPost } from 'lylla-engine'
 import * as THREE from 'three'
@@ -44,13 +45,18 @@ async function boot() {
   const scene = await (await fetch('./' + sceneRel)).json()
 
   // HOST TUNABLES as data (scaffold law: nothing numeric hardcoded in logic).
-  let tuning = { pixelSize: 3 }
+  let tuning = { resWidth: 640, resHeight: 360 }
   try {
     const tRes = await fetch('./src/tuning.json')
     if (tRes.ok) tuning = { ...tuning, ...(await tRes.json()) }
   } catch { /* tuning absent = defaults */ }
-  // Pixel size is a FLOAT tunable (1.5 = double the linear resolution of 3).
-  const PIXEL = Math.max(0.5, Number(tuning.pixelSize) || 3)
+  // LOCKED STYLIZED RESOLUTION — the engine renders at this FIXED internal
+  // resolution at every window size / browser zoom / dpr; the composite then
+  // nearest-upscales it to the viewport (see resizeDisplay + the frame blit).
+  // This is the pixel-art contract: the look is locked, it no longer drifts
+  // with the window. 640×360 is a clean 3× on 1080p (the "zoom 300" feel).
+  const RES_W = Math.max(2, Math.round(Number(tuning.resWidth) || 640))
+  const RES_H = Math.max(2, Math.round(Number(tuning.resHeight) || 360))
 
   // INPUT PROFILE (OD-3 host-side loader): the authored action map lives in
   // input.json at the game root (vends into builds). Absent file = legal
@@ -67,17 +73,15 @@ async function boot() {
   const dctx = display.getContext('2d')
 
   function resizeDisplay() {
-    // TRUE low-res pixelation: the engine canvas's CSS box is the low-res
-    // target; the engine renders natively at that resolution (its buffer =
-    // box × devicePixelRatio, read via clientWidth). The display backing is
-    // the viewport in DEVICE pixels, so the nearest-upscale ratio is
-    // ≈ PIXEL with dpr canceling — blocks stay hard-edged at any pixel
-    // size, fractional included. Integer sizes drift < 1px across the frame.
+    // LOCKED internal resolution: the engine sizes its drawing buffer to
+    // canvas.clientWidth × devicePixelRatio, so pinning the CSS box to
+    // RES/dpr makes the buffer EXACTLY RES_W×RES_H at any window size,
+    // browser zoom, or dpr. The visible #display fills the viewport and
+    // nearest-upscales this fixed buffer (letterboxed to keep its aspect —
+    // see the frame blit), so the stylized look never drifts with the window.
     const dpr = window.devicePixelRatio || 1
-    const lowW = Math.max(2, Math.round(window.innerWidth / PIXEL))
-    const lowH = Math.max(2, Math.round(window.innerHeight / PIXEL))
-    engineCanvas.style.width = lowW + 'px'
-    engineCanvas.style.height = lowH + 'px'
+    engineCanvas.style.width = RES_W / dpr + 'px'
+    engineCanvas.style.height = RES_H / dpr + 'px'
     display.width = Math.max(2, Math.round(window.innerWidth * dpr))
     display.height = Math.max(2, Math.round(window.innerHeight * dpr))
   }
@@ -119,12 +123,20 @@ async function boot() {
       // through this (same pattern as __boot/__game/__renderer).
       if (!window.__api) window.__api = api
       renderer.render(api, loop)
-      // PIXELATE COMPOSITE — same-task readback: the engine's native low-res
-      // buffer nearest-upscaled into the display's device-pixel backing.
-      // Runs right after render() in the same frame callback, before
-      // compositing. One drawImage; no intermediate buffer.
+      // PIXELATE COMPOSITE — same-task readback: the engine's LOCKED fixed-res
+      // buffer is nearest-upscaled into the display's device-pixel backing,
+      // letterboxed to preserve the stylized aspect (16:9 fills a 16:9 window
+      // edge-to-edge; other aspects get clean bars). Runs right after render()
+      // in the same frame callback. One clear + one drawImage; no intermediate.
       dctx.imageSmoothingEnabled = false
-      dctx.drawImage(engineCanvas, 0, 0, display.width, display.height)
+      dctx.fillStyle = '#0a0e14'
+      dctx.fillRect(0, 0, display.width, display.height)
+      const fit = Math.min(display.width / RES_W, display.height / RES_H)
+      const dw = Math.max(2, Math.round(RES_W * fit))
+      const dh = Math.max(2, Math.round(RES_H * fit))
+      const dx = Math.round((display.width - dw) / 2)
+      const dy = Math.round((display.height - dh) / 2)
+      dctx.drawImage(engineCanvas, dx, dy, dw, dh)
     },
   })
   window.__game = game

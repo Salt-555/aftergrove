@@ -6,10 +6,12 @@
   <title>aftergrove — pipeline test</title>
   <style>
     html, body { margin: 0; height: 100%; background: #0a0e14; overflow: hidden; }
-    /* The engine renders HERE at native low-res: JS sets this canvas's CSS
-       box to viewport/pixelSize, so its drawing buffer IS the low-res render
-       (box × devicePixelRatio). Hidden — the visible frame is #display, which
-       shows the nearest-upscaled composite. */
+    /* The engine renders HERE at the LOCKED stylized internal resolution
+       (resWidth × resHeight from src/tuning.json). JS pins this canvas's CSS
+       box to RES/devicePixelRatio, so its drawing buffer (box × dpr) is
+       exactly RES at ANY window size / browser zoom / dpr — the look no
+       longer drifts with the window. Hidden — the visible frame is #display,
+       which nearest-upscales this fixed buffer, letterboxed. */
     #engine-canvas { position: fixed; top: 0; left: 0; visibility: hidden; }
     #display { position: fixed; inset: 0; width: 100vw; height: 100vh; image-rendering: pixelated; }
   </style>
