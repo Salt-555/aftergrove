@@ -23,19 +23,22 @@
  *     -> builtin 'controller' sweeps the proxy body; write-back syncs its
  *        transform; world-cache parents the visual entity onto it
  *
- * WHY FACING LIVES ON THE VISUAL ENTITY (engine gap, proven 2026-12-14):
- *   For a controller-driven entity there is NO working live facing seam:
- *   `t.rot` is stomped to scalar 0 every step by the physics write-back
- *   (rapier-backend.js writeBack — a controller body never rotates, so its
- *   rotation always snaps to zero), and the `t.rotation` alternate key —
- *   honored by the renderer's _rotation() — is IGNORED by the world-cache
- *   (world-cache.js reads `transform.rot` only, HARD CUT audit F24), which
- *   is the per-frame source for instanced model transforms. So the model
- *   never rotated from either key. The visual/proxy split dodges it: the
- *   visual entity carries NO body, so its `t.rot` persists, and world-cache
- *   reads `t.rot` — facing lands in the instance matrix through the normal
- *   path. (Engine-PR candidates: world-cache honoring `t.rotation`, or a
- *   controller-facing seam.)
+ * WHY FACING LIVES ON THE VISUAL ENTITY (engine design, swept 2026-12-14):
+ *   No controller-driven entity has a live facing seam, BY DESIGN — not an
+ *   oversight. `rot` is the engine's ONLY rotation key: yaw/rotation are
+ *   retired and validateScene hard-rejects them (scene.js:824), and the
+ *   world-cache reads `t.rot` only (HARD CUT audit F24, world-cache.js:170).
+ *   The physics write-back owns a body's `t.rot` and stomps an authored
+ *   object `t.rot` to scalar 0 when the body settles flat (rapier-backend.js
+ *   writeBack) — a controller body never rotates, so it is always stomped.
+ *   The controller never writes rotation, and no physics verb sets body
+ *   rotation. The engine's own plan (CHARACTER-STUDIO.md:23) calls facing
+ *   "~60 hand-written lines per game" and lists a `blend-locomotion` built-in
+ *   ("fixed facing or camera-relative mode") as a FUTURE, unbuilt CS3 gap.
+ *   So this split IS the engine's intended current pattern, not a workaround:
+ *   the visual carries NO body, its `t.rot` persists, the world-cache reads
+ *   `t.rot`, and facing lands in the instance matrix through the normal
+ *   composed path. When `blend-locomotion` lands, facing migrates into it.
  *
  * FACING MATH: smooth shortest-arc turn toward the movement direction at
  * turnRateDeg/s. Model forward is assumed +Z (three.js rotation.y convention
