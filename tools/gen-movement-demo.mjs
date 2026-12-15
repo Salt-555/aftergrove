@@ -151,6 +151,16 @@ const scene = {
           intensity: 2.6,
           castShadow: true,
           shadowMapSize: 2048,
+          // The engine default directional frustum is ±256 world units — at 2048
+          // that is ~0.25 m/shadow-texel, so object shadows render as chunky
+          // blurred blobs that shimmer (crawl) as the PCF taps shift while the
+          // character walks. Tighten the frustum to the caster field: ±24 over
+          // 2048 = ~0.023 m/texel (~11x denser) — the engine's own documented
+          // shimmer/crawling-edge fix. A tighter filter radius keeps the edges
+          // crisp so they pixelate cleanly at the locked 640x360 instead of
+          // smearing into a low-res gradient.
+          shadowExtent: 24,
+          shadowRadius: 0.5,
           direction: [-20, -60, -15],
         },
       },

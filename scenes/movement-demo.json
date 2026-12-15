@@ -189,6 +189,8 @@
      "intensity": 2.6,
      "castShadow": true,
      "shadowMapSize": 2048,
+     "shadowExtent": 24,
+     "shadowRadius": 0.5,
      "direction": [
       -20,
       -60,
