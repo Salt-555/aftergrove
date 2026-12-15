@@ -38,7 +38,8 @@ async function boot() {
     const tRes = await fetch('./src/tuning.json')
     if (tRes.ok) tuning = { ...tuning, ...(await tRes.json()) }
   } catch { /* tuning absent = defaults */ }
-  const PIXEL = Math.max(1, Math.floor(tuning.pixelSize || 3))
+  // Pixel size is a FLOAT tunable (1.5 = double the linear resolution of 3).
+  const PIXEL = Math.max(0.5, Number(tuning.pixelSize) || 3)
 
   const engineCanvas = document.getElementById('engine-canvas')
   const display = document.getElementById('display')
@@ -47,13 +48,14 @@ async function boot() {
   const lctx = low.getContext('2d')
 
   function resizeDisplay() {
-    // INTEGER-EXACT block grid: the display backing store is an exact
-    // multiple of the low buffer (CSS stretches it to the viewport), so
-    // nearest-upscale never drifts a 3px block into a 4px one.
-    low.width = Math.max(2, Math.floor(window.innerWidth / PIXEL))
-    low.height = Math.max(2, Math.floor(window.innerHeight / PIXEL))
-    display.width = low.width * PIXEL
-    display.height = low.height * PIXEL
+    // Integer pixel sizes land the display backing store on an exact multiple
+    // of the low buffer (grid never drifts). Float sizes (1.5) round to the
+    // viewport: nearest-upscale then alternates 1px/2px blocks — finer
+    // pixelation, with sub-pixel drift (< 1px) across the frame width.
+    low.width = Math.max(2, Math.round(window.innerWidth / PIXEL))
+    low.height = Math.max(2, Math.round(window.innerHeight / PIXEL))
+    display.width = Math.max(2, Math.round(low.width * PIXEL))
+    display.height = Math.max(2, Math.round(low.height * PIXEL))
   }
   window.addEventListener('resize', resizeDisplay)
   resizeDisplay()
