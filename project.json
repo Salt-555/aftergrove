@@ -2,9 +2,14 @@
   "id": "aftergrove",
   "name": "aftergrove",
   "boot": {
-    "entryScene": "scenes/pipeline-test.json"
+    "entryScene": "scenes/movement-demo.json"
   },
   "scenes": [
+    {
+      "id": "movement-demo",
+      "path": "scenes/movement-demo.json",
+      "name": "movement-demo"
+    },
     {
       "id": "pipeline-test",
       "path": "scenes/pipeline-test.json",

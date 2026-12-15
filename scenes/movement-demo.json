@@ -1,0 +1,509 @@
+{
+ "version": 3,
+ "nextEntityId": 100,
+ "materials": {
+  "ground": {
+   "type": "standard",
+   "color": "#77804f",
+   "roughness": 0.95,
+   "metalness": 0
+  },
+  "crate": {
+   "type": "standard",
+   "color": "#8a6b45",
+   "roughness": 0.85,
+   "metalness": 0
+  },
+  "pillar": {
+   "type": "standard",
+   "color": "#6f6a5e",
+   "roughness": 0.7,
+   "metalness": 0.1
+  },
+  "wall": {
+   "type": "standard",
+   "color": "#9a958a",
+   "roughness": 0.9,
+   "metalness": 0
+  },
+  "step": {
+   "type": "standard",
+   "color": "#a8a294",
+   "roughness": 0.9,
+   "metalness": 0
+  }
+ },
+ "physics": {
+  "gravity": {
+   "x": 0,
+   "y": -20,
+   "z": 0
+  }
+ },
+ "entities": [
+  {
+   "id": "ground",
+   "name": "ground (60 m demo field)",
+   "tags": [
+    "floor"
+   ],
+   "components": {
+    "transform": {
+     "x": 0,
+     "y": -0.05,
+     "z": 0,
+     "scale": [
+      60,
+      0.1,
+      60
+     ]
+    },
+    "render": {
+     "mesh": "box",
+     "material": "ground",
+     "castShadow": false,
+     "receiveShadow": true
+    },
+    "collider": {
+     "shape": "box",
+     "hx": 30,
+     "hy": 0.05,
+     "hz": 30
+    }
+   }
+  },
+  {
+   "id": "wren-physics",
+   "name": "Wren physics proxy (collider-only, never drawn)",
+   "components": {
+    "transform": {
+     "x": 0,
+     "y": 0.87,
+     "z": 0
+    },
+    "collider": {
+     "shape": "pill",
+     "radius": 0.35,
+     "height": 1.8,
+     "center": [
+      0,
+      0.030000000000000027,
+      0
+     ]
+    },
+    "character-controller": {
+     "moveSpeed": 3.4,
+     "slopeLimitDeg": 50,
+     "stepHeight": 0.35,
+     "snapDist": 0.3
+    },
+    "scripts": [
+     {
+      "name": "controller"
+     }
+    ]
+   }
+  },
+  {
+   "id": "wren",
+   "name": "Wren (visual, parented to physics proxy)",
+   "parent": "wren-physics",
+   "components": {
+    "transform": {
+     "x": 0,
+     "y": 0,
+     "z": 0,
+     "rot": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+     }
+    },
+    "render": {
+     "modelName": "model/wren",
+     "castShadow": true
+    },
+    "scripts": [
+     {
+      "name": "move",
+      "params": {
+       "turnRateDeg": 540,
+       "proxy": "wren-physics"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "camera",
+   "name": "camera (iso follow)",
+   "layer": "camera",
+   "components": {
+    "transform": {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    "camera": {
+     "fov": 50,
+     "near": 0.1,
+     "far": 300,
+     "mode": "third-person-follow",
+     "focus": "wren",
+     "active": true,
+     "yaw": 45,
+     "distance": 6,
+     "height": 7
+    }
+   }
+  },
+  {
+   "id": "hemi-light",
+   "name": "day hemisphere",
+   "components": {
+    "transform": {
+     "x": 0,
+     "y": 40,
+     "z": 0
+    },
+    "light": {
+     "type": "hemisphere",
+     "color": "#cfe4f5",
+     "groundColor": "#77694f",
+     "intensity": 1
+    }
+   }
+  },
+  {
+   "id": "sun",
+   "name": "sun (day key)",
+   "components": {
+    "transform": {
+     "x": 40,
+     "y": 60,
+     "z": 20
+    },
+    "light": {
+     "type": "directional",
+     "color": "#fff2dc",
+     "intensity": 2.6,
+     "castShadow": true,
+     "shadowMapSize": 2048,
+     "direction": [
+      -20,
+      -60,
+      -15
+     ]
+    }
+   }
+  },
+  {
+   "id": "crate-1",
+   "name": "crate 0.7 m (NE)",
+   "components": {
+    "transform": {
+     "x": 7,
+     "y": 0.35,
+     "z": -3,
+     "scale": [
+      0.7,
+      0.7,
+      0.7
+     ]
+    },
+    "render": {
+     "mesh": "box",
+     "material": "crate",
+     "castShadow": true,
+     "receiveShadow": true
+    },
+    "collider": {
+     "shape": "box",
+     "hx": 0.35,
+     "hy": 0.35,
+     "hz": 0.35
+    }
+   }
+  },
+  {
+   "id": "crate-2",
+   "name": "crate 0.6 m (NW)",
+   "components": {
+    "transform": {
+     "x": -6,
+     "y": 0.3,
+     "z": 5,
+     "scale": [
+      0.6,
+      0.6,
+      0.6
+     ]
+    },
+    "render": {
+     "mesh": "box",
+     "material": "crate",
+     "castShadow": true,
+     "receiveShadow": true
+    },
+    "collider": {
+     "shape": "box",
+     "hx": 0.3,
+     "hy": 0.3,
+     "hz": 0.3
+    }
+   }
+  },
+  {
+   "id": "crate-3",
+   "name": "crate 0.8 m (SW)",
+   "components": {
+    "transform": {
+     "x": -8,
+     "y": 0.4,
+     "z": -5,
+     "scale": [
+      0.8,
+      0.8,
+      0.8
+     ]
+    },
+    "render": {
+     "mesh": "box",
+     "material": "crate",
+     "castShadow": true,
+     "receiveShadow": true
+    },
+    "collider": {
+     "shape": "box",
+     "hx": 0.4,
+     "hy": 0.4,
+     "hz": 0.4
+    }
+   }
+  },
+  {
+   "id": "crate-4",
+   "name": "crate 0.65 m (N)",
+   "components": {
+    "transform": {
+     "x": 3,
+     "y": 0.325,
+     "z": 9,
+     "scale": [
+      0.65,
+      0.65,
+      0.65
+     ]
+    },
+    "render": {
+     "mesh": "box",
+     "material": "crate",
+     "castShadow": true,
+     "receiveShadow": true
+    },
+    "collider": {
+     "shape": "box",
+     "hx": 0.325,
+     "hy": 0.325,
+     "hz": 0.325
+    }
+   }
+  },
+  {
+   "id": "pillar-1",
+   "name": "pillar (W)",
+   "components": {
+    "transform": {
+     "x": -9,
+     "y": 0.9,
+     "z": -1,
+     "scale": [
+      0.4,
+      1.8,
+      0.4
+     ]
+    },
+    "render": {
+     "mesh": "box",
+     "material": "pillar",
+     "castShadow": true,
+     "receiveShadow": true
+    },
+    "collider": {
+     "shape": "box",
+     "hx": 0.2,
+     "hy": 0.9,
+     "hz": 0.2
+    }
+   }
+  },
+  {
+   "id": "pillar-2",
+   "name": "pillar (E)",
+   "components": {
+    "transform": {
+     "x": 9,
+     "y": 0.9,
+     "z": 4,
+     "scale": [
+      0.4,
+      1.8,
+      0.4
+     ]
+    },
+    "render": {
+     "mesh": "box",
+     "material": "pillar",
+     "castShadow": true,
+     "receiveShadow": true
+    },
+    "collider": {
+     "shape": "box",
+     "hx": 0.2,
+     "hy": 0.9,
+     "hz": 0.2
+    }
+   }
+  },
+  {
+   "id": "wall-n",
+   "name": "low wall (N)",
+   "components": {
+    "transform": {
+     "x": 0,
+     "y": 0.4,
+     "z": -10,
+     "scale": [
+      4,
+      0.8,
+      0.3
+     ]
+    },
+    "render": {
+     "mesh": "box",
+     "material": "wall",
+     "castShadow": true,
+     "receiveShadow": true
+    },
+    "collider": {
+     "shape": "box",
+     "hx": 2,
+     "hy": 0.4,
+     "hz": 0.15
+    }
+   }
+  },
+  {
+   "id": "wall-w",
+   "name": "low wall (W)",
+   "components": {
+    "transform": {
+     "x": -10,
+     "y": 0.4,
+     "z": 0,
+     "scale": [
+      0.3,
+      0.8,
+      4
+     ]
+    },
+    "render": {
+     "mesh": "box",
+     "material": "wall",
+     "castShadow": true,
+     "receiveShadow": true
+    },
+    "collider": {
+     "shape": "box",
+     "hx": 0.15,
+     "hy": 0.4,
+     "hz": 2
+    }
+   }
+  },
+  {
+   "id": "stair-1",
+   "name": "stair riser 1 (0.2 m)",
+   "components": {
+    "transform": {
+     "x": 7,
+     "y": 0.1,
+     "z": 9,
+     "scale": [
+      1.6,
+      0.2,
+      1
+     ]
+    },
+    "render": {
+     "mesh": "box",
+     "material": "step",
+     "castShadow": true,
+     "receiveShadow": true
+    },
+    "collider": {
+     "shape": "box",
+     "hx": 0.8,
+     "hy": 0.1,
+     "hz": 0.5
+    }
+   }
+  },
+  {
+   "id": "stair-2",
+   "name": "stair riser 2 (0.4 m)",
+   "components": {
+    "transform": {
+     "x": 7,
+     "y": 0.2,
+     "z": 7.8,
+     "scale": [
+      1.6,
+      0.4,
+      1
+     ]
+    },
+    "render": {
+     "mesh": "box",
+     "material": "step",
+     "castShadow": true,
+     "receiveShadow": true
+    },
+    "collider": {
+     "shape": "box",
+     "hx": 0.8,
+     "hy": 0.2,
+     "hz": 0.5
+    }
+   }
+  },
+  {
+   "id": "platform",
+   "name": "platform (0.6 m top)",
+   "components": {
+    "transform": {
+     "x": 7,
+     "y": 0.3,
+     "z": 6.3,
+     "scale": [
+      2.4,
+      0.6,
+      2
+     ]
+    },
+    "render": {
+     "mesh": "box",
+     "material": "step",
+     "castShadow": true,
+     "receiveShadow": true
+    },
+    "collider": {
+     "shape": "box",
+     "hx": 1.2,
+     "hy": 0.3,
+     "hz": 1
+    }
+   }
+  }
+ ]
+}
