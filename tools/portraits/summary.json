@@ -1,0 +1,52 @@
+{
+ "started": "2026-12-10T09:37:10.698899",
+ "ckpt": "newERANewEstheticRetro_v63.safetensors",
+ "seeds": {
+  "42": {
+   "portrait": "/home/salt/CodingProjects/ComfyUI/output/ag_wren_s42_00001_.png",
+   "in_name": "ag_wren_in_s42.png",
+   "secs": 30.0,
+   "cutout": "/home/salt/CodingProjects/games/lylla/games/aftergrove/assets/portraits/wren_s42.png",
+   "alpha": {
+    "size": [
+     1024,
+     1280
+    ],
+    "transparent_frac": 0.397,
+    "opaque_frac": 0.588
+   },
+   "cutout_secs": 20.1
+  },
+  "1337": {
+   "portrait": "/home/salt/CodingProjects/ComfyUI/output/ag_wren_s1337_00001_.png",
+   "in_name": "ag_wren_in_s1337.png",
+   "secs": 10.0,
+   "cutout": "/home/salt/CodingProjects/games/lylla/games/aftergrove/assets/portraits/wren_s1337.png",
+   "alpha": {
+    "size": [
+     1024,
+     1280
+    ],
+    "transparent_frac": 0.374,
+    "opaque_frac": 0.613
+   },
+   "cutout_secs": 10.0
+  },
+  "1998": {
+   "portrait": "/home/salt/CodingProjects/ComfyUI/output/ag_wren_s1998_00001_.png",
+   "in_name": "ag_wren_in_s1998.png",
+   "secs": 10.0,
+   "cutout": "/home/salt/CodingProjects/games/lylla/games/aftergrove/assets/portraits/wren_s1998.png",
+   "alpha": {
+    "size": [
+     1024,
+     1280
+    ],
+    "transparent_frac": 0.367,
+    "opaque_frac": 0.62
+   },
+   "cutout_secs": 10.0
+  }
+ },
+ "finished": "2026-12-10T09:38:40.881839"
+}

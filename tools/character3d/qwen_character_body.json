@@ -1,0 +1,141 @@
+{
+ "prompt": {
+  "451": {
+   "class_type": "UNETLoader",
+   "inputs": {
+    "unet_name": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+    "weight_dtype": "default"
+   }
+  },
+  "490": {
+   "class_type": "QwenImage21Cache",
+   "inputs": {
+    "model": [
+     "451",
+     0
+    ],
+    "device": "auto",
+    "dtype": "default"
+   }
+  },
+  "453": {
+   "class_type": "CLIPLoader",
+   "inputs": {
+    "clip_name": "qwen3vl_8b_int8_convrot.safetensors",
+    "type": "qwen_image",
+    "device": "default"
+   }
+  },
+  "452": {
+   "class_type": "TextEncodeQwenImage21",
+   "inputs": {
+    "clip": [
+     "453",
+     0
+    ],
+    "prompt": "Full-body character reference of an attractive adult female post-apocalyptic survivor, standing in a strict neutral A-pose, facing directly forward, both arms angled down and away from the torso at about thirty degrees with open palms facing the body, legs shoulder-width apart and straight, the entire figure visible from the top of the head to the soles of the feet with generous empty margin on all sides. She wears layered scavenger survival gear: a worn cropped olive jacket with frayed sleeves, a leather strap harness crossing the chest, a fitted dark tank top, rugged cargo pants with knee pads and patches, scuffed lace-up combat boots, fingerless gloves, and a tattered dusty scarf at the neck. Weathered matte fabric and leather, muted desert earth tones, subtle dust, scratches and wear. Athletic fit build, calm confident expression, messy shoulder-length hair. Soft even diffuse studio lighting, gentle soft shadows. Completely plain flat neutral light-gray seamless background, entirely empty, no props, no furniture, no floor lines, no text, no watermark, no logo. Crisp clean silhouette, sharp focus, centered symmetrical composition, full body in frame.",
+    "negative_prompt": "",
+    "resolution": 1024
+   }
+  },
+  "456": {
+   "class_type": "EmptyLatentImage",
+   "inputs": {
+    "width": 832,
+    "height": 1216,
+    "batch_size": 1
+   }
+  },
+  "488": {
+   "class_type": "RandomNoise",
+   "inputs": {
+    "noise_seed": 447606998181262
+   }
+  },
+  "487": {
+   "class_type": "KSamplerSelect",
+   "inputs": {
+    "sampler_name": "euler"
+   }
+  },
+  "484": {
+   "class_type": "ManualSigmas",
+   "inputs": {
+    "sigmas": "1.0, 0.978453, 0.95418, 0.926626, 0.89508, 0.845148, 0.704534, 0.414568, 0"
+   }
+  },
+  "489": {
+   "class_type": "CFGGuider",
+   "inputs": {
+    "model": [
+     "490",
+     0
+    ],
+    "positive": [
+     "452",
+     0
+    ],
+    "negative": [
+     "452",
+     1
+    ],
+    "cfg": 1
+   }
+  },
+  "486": {
+   "class_type": "SamplerCustomAdvanced",
+   "inputs": {
+    "noise": [
+     "488",
+     0
+    ],
+    "guider": [
+     "489",
+     0
+    ],
+    "sampler": [
+     "487",
+     0
+    ],
+    "sigmas": [
+     "484",
+     0
+    ],
+    "latent_image": [
+     "456",
+     0
+    ]
+   }
+  },
+  "454": {
+   "class_type": "VAELoader",
+   "inputs": {
+    "vae_name": "qwen_image_2.1_vae_bf16.safetensors"
+   }
+  },
+  "457": {
+   "class_type": "VAEDecode",
+   "inputs": {
+    "samples": [
+     "486",
+     0
+    ],
+    "vae": [
+     "454",
+     0
+    ]
+   }
+  },
+  "500": {
+   "class_type": "SaveImage",
+   "inputs": {
+    "images": [
+     "457",
+     0
+    ],
+    "filename_prefix": "character_apose"
+   }
+  }
+ },
+ "client_id": "hermes-character-001"
+}

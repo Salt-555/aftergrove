@@ -1,0 +1,15 @@
+[09:37:10] health: /system_stats status=200
+[09:37:10] clip-skip node available: True
+[09:37:10] portrait s42: accepted prompt_id=65222d78-31c3-4eeb-bd3d-3e5b8c582747
+[09:37:40] portrait s42: done in 30.0s -> /home/salt/CodingProjects/ComfyUI/output/ag_wren_s42_00001_.png
+[09:37:40] portrait s1337: accepted prompt_id=627e411a-e49d-4a3b-b321-3111c55e4535
+[09:37:50] portrait s1337: done in 10.0s -> /home/salt/CodingProjects/ComfyUI/output/ag_wren_s1337_00001_.png
+[09:37:50] portrait s1998: accepted prompt_id=93d115cc-9833-4e39-a995-9966c86f6af5
+[09:38:00] portrait s1998: done in 10.0s -> /home/salt/CodingProjects/ComfyUI/output/ag_wren_s1998_00001_.png
+[09:38:00] cutout s42: accepted prompt_id=4c52a271-d7d0-4e9a-85ba-162cd25040f5
+[09:38:20] cutout s42: done -> /home/salt/CodingProjects/games/lylla/games/aftergrove/assets/portraits/wren_s42.png alpha={'size': [1024, 1280], 'transparent_frac': 0.397, 'opaque_frac': 0.588}
+[09:38:20] cutout s1337: accepted prompt_id=fb608edf-2fa0-41db-92e7-db799687407e
+[09:38:30] cutout s1337: done -> /home/salt/CodingProjects/games/lylla/games/aftergrove/assets/portraits/wren_s1337.png alpha={'size': [1024, 1280], 'transparent_frac': 0.374, 'opaque_frac': 0.613}
+[09:38:30] cutout s1998: accepted prompt_id=a2c91eb7-1547-4c83-b509-95caf7da2f87
+[09:38:40] cutout s1998: done -> /home/salt/CodingProjects/games/lylla/games/aftergrove/assets/portraits/wren_s1998.png alpha={'size': [1024, 1280], 'transparent_frac': 0.367, 'opaque_frac': 0.62}
+[09:38:40] DONE

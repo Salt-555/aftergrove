@@ -1,0 +1,22 @@
+# Superseded character-build experiments.
+# Intermediate decimation artifacts are kept out of public git history.
+# The canonical Wren mesh (30k_smooth.glb) IS tracked.
+tools/character3d/decim/wren_decim_30k.glb
+tools/character3d/decim/wren_decim_12k.glb
+tools/character3d/decim/wren_decim_4k.glb
+tools/character3d/decim/12k_smooth.glb
+
+# Blender backup files
+*.blend1
+*.blend1#
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Node
+node_modules/
+
+# OS
+.DS_Store
+Thumbs.db
