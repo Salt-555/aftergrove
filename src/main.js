@@ -8,11 +8,13 @@
  * PIXELATE NOTE: the engine post chain is TSL-only — custom GLSL passes are
  * rejected loudly until WEBGPU-MIGRATION W4 (postfx.js buildNode default arm).
  * three's RenderPixelatedPass is a classic WebGL Pass and cannot join that
- * chain either. So the pixelated look is composited GAME-SIDE around the
- * renderer: the engine draws into a hidden full-res canvas; every frame we
- * downsample it into a 1/pixelSize buffer (smoothing on) and nearest-upscale
- * that into the visible canvas (smoothing off). Same beauty-pass look as
- * RenderPixelatedPass, backend-agnostic (WebGPU or WebGL2 fallback).
+ * chain either. So the pixelated look is composited GAME-SIDE with TRUE
+ * low-res semantics (RenderPixelatedPass's own): the engine canvas's CSS box
+ * IS the low-res target (viewport/pixelSize), the engine renders natively at
+ * that resolution, and one nearest-upscale blit lands it on the visible
+ * canvas at device-pixel size. No minification filter anywhere, so blocks
+ * stay hard-edged at fractional pixel sizes (a downsample-then-upscale
+ * composite blurred them at 1.5). Backend-agnostic (WebGPU or WebGL2).
  */
 import { createGame, Renderer, resolvePlayPost } from 'lylla-engine'
 import * as THREE from 'three'
@@ -44,18 +46,21 @@ async function boot() {
   const engineCanvas = document.getElementById('engine-canvas')
   const display = document.getElementById('display')
   const dctx = display.getContext('2d')
-  const low = document.createElement('canvas')
-  const lctx = low.getContext('2d')
 
   function resizeDisplay() {
-    // Integer pixel sizes land the display backing store on an exact multiple
-    // of the low buffer (grid never drifts). Float sizes (1.5) round to the
-    // viewport: nearest-upscale then alternates 1px/2px blocks — finer
-    // pixelation, with sub-pixel drift (< 1px) across the frame width.
-    low.width = Math.max(2, Math.round(window.innerWidth / PIXEL))
-    low.height = Math.max(2, Math.round(window.innerHeight / PIXEL))
-    display.width = Math.max(2, Math.round(low.width * PIXEL))
-    display.height = Math.max(2, Math.round(low.height * PIXEL))
+    // TRUE low-res pixelation: the engine canvas's CSS box is the low-res
+    // target; the engine renders natively at that resolution (its buffer =
+    // box × devicePixelRatio, read via clientWidth). The display backing is
+    // the viewport in DEVICE pixels, so the nearest-upscale ratio is
+    // ≈ PIXEL with dpr canceling — blocks stay hard-edged at any pixel
+    // size, fractional included. Integer sizes drift < 1px across the frame.
+    const dpr = window.devicePixelRatio || 1
+    const lowW = Math.max(2, Math.round(window.innerWidth / PIXEL))
+    const lowH = Math.max(2, Math.round(window.innerHeight / PIXEL))
+    engineCanvas.style.width = lowW + 'px'
+    engineCanvas.style.height = lowH + 'px'
+    display.width = Math.max(2, Math.round(window.innerWidth * dpr))
+    display.height = Math.max(2, Math.round(window.innerHeight * dpr))
   }
   window.addEventListener('resize', resizeDisplay)
   resizeDisplay()
@@ -85,13 +90,12 @@ async function boot() {
     },
     onFrame: (api, loop) => {
       renderer.render(api, loop)
-      // PIXELATE COMPOSITE — same-task readback: engine canvas -> low-res
-      // downsample (smooth) -> display nearest-upscale (blocky). Runs right
-      // after render() in the same frame callback, before compositing.
-      lctx.imageSmoothingEnabled = true
-      lctx.drawImage(engineCanvas, 0, 0, low.width, low.height)
+      // PIXELATE COMPOSITE — same-task readback: the engine's native low-res
+      // buffer nearest-upscaled into the display's device-pixel backing.
+      // Runs right after render() in the same frame callback, before
+      // compositing. One drawImage; no intermediate buffer.
       dctx.imageSmoothingEnabled = false
-      dctx.drawImage(low, 0, 0, display.width, display.height)
+      dctx.drawImage(engineCanvas, 0, 0, display.width, display.height)
     },
   })
   window.__game = game
