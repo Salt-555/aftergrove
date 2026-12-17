@@ -24,7 +24,7 @@
  * stylized look is fixed. No minification filter anywhere, so blocks stay
  * hard-edged. Backend-agnostic (WebGPU or WebGL2).
  */
-import { createGame, Renderer, resolvePlayPost } from 'lylla-engine'
+import { createGame, Renderer, resolvePlayPost, loadMaterialTextures } from 'lylla-engine'
 import * as THREE from 'three'
 import moveScript from '../scripts/move.js'
 
@@ -146,6 +146,23 @@ async function boot() {
     webgl: renderer.webglAvailable,
     backend: renderer.backend ? renderer.backend.id : null,
     errors: game.errors,
+  }
+
+  // MATERIAL TEXTURES (host lane — the seam flat-color scenes never needed):
+  // a scene.materials def carrying a `map` id only renders textured once the
+  // id is resolved to a real THREE.Texture via the manifest. Without this the
+  // map stays null and the material falls back to its bare color (white here).
+  // Runs after createGame so the registry exists; setTexture() rebuilds the
+  // ground/plaza/road materials live. baseUrl './' resolves asset srcs against
+  // the play page, matching the engine's shipped-game wiring.
+  try {
+    const mRes = await fetch('./assets/manifest.json')
+    if (mRes.ok) {
+      const manifest = await mRes.json()
+      await loadMaterialTextures(game.api.materials, scene.materials || {}, (manifest && manifest.assets) || {}, { baseUrl: './' })
+    }
+  } catch (e) {
+    console.warn('[aftergrove] material texture load skipped:', (e && e.message) || e)
   }
 
   const maxDelta = (project.gameLoop && project.gameLoop.maxDelta) || 0.1

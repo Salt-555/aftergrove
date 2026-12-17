@@ -5,6 +5,182 @@
       "format": "glb",
       "src": "assets/models/wren.glb",
       "scale": 2
+    },
+    "diner": {
+      "kind": "model",
+      "format": "glb",
+      "src": "assets/models/diner.glb",
+      "scale": 1
+    },
+    "gas_station": {
+      "kind": "model",
+      "format": "glb",
+      "src": "assets/models/gas_station.glb",
+      "scale": 1
+    },
+    "general_store": {
+      "kind": "model",
+      "format": "glb",
+      "src": "assets/models/general_store.glb",
+      "scale": 1
+    },
+    "motel": {
+      "kind": "model",
+      "format": "glb",
+      "src": "assets/models/motel.glb",
+      "scale": 1
+    },
+    "bar": {
+      "kind": "model",
+      "format": "glb",
+      "src": "assets/models/bar.glb",
+      "scale": 1
+    },
+    "radio_station": {
+      "kind": "model",
+      "format": "glb",
+      "src": "assets/models/radio_station.glb",
+      "scale": 1
+    },
+    "model/diner_blockout": {
+      "kind": "model",
+      "src": "assets/models/diner_blockout.glb",
+      "format": "glb",
+      "hash": null,
+      "provenance": {
+        "addedBy": "auto-sync",
+        "addedAt": "2026-12-15T22:58:56.894Z"
+      }
+    },
+    "texture/asphalt": {
+      "kind": "texture",
+      "src": "assets/textures/asphalt.png",
+      "format": "png",
+      "hash": null,
+      "provenance": {
+        "addedBy": "auto-sync",
+        "addedAt": "2026-12-16T00:24:10.183Z"
+      }
+    },
+    "texture/concrete": {
+      "kind": "texture",
+      "src": "assets/textures/concrete.png",
+      "format": "png",
+      "hash": null,
+      "provenance": {
+        "addedBy": "auto-sync",
+        "addedAt": "2026-12-16T00:24:10.183Z"
+      }
+    },
+    "texture/dirt": {
+      "kind": "texture",
+      "src": "assets/textures/dirt.png",
+      "format": "png",
+      "hash": null,
+      "provenance": {
+        "addedBy": "auto-sync",
+        "addedAt": "2026-12-16T00:24:10.183Z"
+      }
+    },
+    "model/gas_station_sculta": {
+      "kind": "model",
+      "src": "assets/models/gas_station_sculta.glb",
+      "format": "glb",
+      "hash": null,
+      "provenance": {
+        "addedBy": "auto-sync",
+        "addedAt": "2026-12-17T19:41:45.624Z"
+      }
+    },
+    "model/fortified_garage": {
+      "kind": "model",
+      "src": "assets/models/fortified_garage.glb",
+      "format": "glb",
+      "hash": null,
+      "provenance": {
+        "addedBy": "auto-sync",
+        "addedAt": "2026-12-17T20:11:05.583Z"
+      }
+    },
+    "texture/rust_metal": {
+      "kind": "texture",
+      "src": "assets/textures/rust_metal.png",
+      "format": "png",
+      "hash": null,
+      "provenance": {
+        "addedBy": "auto-sync",
+        "addedAt": "2026-12-17T20:26:02.734Z"
+      }
+    },
+    "texture/stucco": {
+      "kind": "texture",
+      "src": "assets/textures/stucco.png",
+      "format": "png",
+      "hash": null,
+      "provenance": {
+        "addedBy": "auto-sync",
+        "addedAt": "2026-12-17T20:26:02.734Z"
+      }
+    },
+    "texture/wood_planks": {
+      "kind": "texture",
+      "src": "assets/textures/wood_planks.png",
+      "format": "png",
+      "hash": null,
+      "provenance": {
+        "addedBy": "auto-sync",
+        "addedAt": "2026-12-17T20:26:02.734Z"
+      }
+    },
+    "model/bar_sculta": {
+      "kind": "model",
+      "src": "assets/models/bar_sculta.glb",
+      "format": "glb",
+      "hash": null,
+      "provenance": {
+        "addedBy": "auto-sync",
+        "addedAt": "2026-12-17T21:38:56.109Z"
+      }
+    },
+    "model/diner_sculta": {
+      "kind": "model",
+      "src": "assets/models/diner_sculta.glb",
+      "format": "glb",
+      "hash": null,
+      "provenance": {
+        "addedBy": "auto-sync",
+        "addedAt": "2026-12-17T21:38:56.110Z"
+      }
+    },
+    "model/motel_sculta": {
+      "kind": "model",
+      "src": "assets/models/motel_sculta.glb",
+      "format": "glb",
+      "hash": null,
+      "provenance": {
+        "addedBy": "auto-sync",
+        "addedAt": "2026-12-17T21:38:56.110Z"
+      }
+    },
+    "model/radio_sculta": {
+      "kind": "model",
+      "src": "assets/models/radio_sculta.glb",
+      "format": "glb",
+      "hash": null,
+      "provenance": {
+        "addedBy": "auto-sync",
+        "addedAt": "2026-12-17T21:38:56.110Z"
+      }
+    },
+    "model/store_sculta": {
+      "kind": "model",
+      "src": "assets/models/store_sculta.glb",
+      "format": "glb",
+      "hash": null,
+      "provenance": {
+        "addedBy": "auto-sync",
+        "addedAt": "2026-12-17T21:38:56.110Z"
+      }
     }
   }
 }
