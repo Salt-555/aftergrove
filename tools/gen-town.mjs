@@ -36,15 +36,17 @@
  * (yMin 0.00, no baked pad) gets a scene foundation pad. Wren: raw feet -0.435
  * x manifest scale 2 -> physics-proxy y=+0.87.
  *
- * ── ENTITY BUDGET (itemized; 197 total, under nextEntityId 300) ─────────────
+ * ── ENTITY BUDGET (itemized; 280 total, under nextEntityId 300) ─────────────
  *   Spine (75): terrain 1 | floor slab 1 | walls 4 | plaza 1 | roads 4 |
  *     sidewalks 8 | buildings 7 | gas foundation 1 | lot pads 5 | survey
  *     stakes 20 | streetlights 12 | clutter 6 | wren 2 | camera 1 | lights 2.
- *   Infill (122) — per-item record (id, x/z, purpose) is the INFILL array below:
- *     4 plaza market stalls x9 = 36 | water tower x15 | trading post + yard
- *     (lot-l) 8+8 | 3 shop row (lot-m) 8x3 = 24 | workshop + toolshed + yard
- *     (lot-m2) 5+5+8 | lean-to shack (lot-s) 8 | small shack (lot-xs) 5.
- *   Unused margin: 300 - 197 = 103 numeric ids.
+ *   Infill (122) — per-item record is the INFILL array: 4 plaza stalls x9 = 36 |
+ *     water tower x15 | trading post + yard 8+8 | 3 shop row 8x3 = 24 |
+ *     workshop + toolshed + yard 5+5+8 | lean-to shack 8 | small shack 5.
+ *   Wave 1 street life (83) — per-item record is the WAVE1 array: 5 vehicles
+ *     x6 = 30 | 7 furniture (2 benches x4, 2 hydrants x2, 2 bins x1, mailbox
+ *     x2) = 16 | 4 crossings x5 = 20 | 3 clutter clusters 6+6+5 = 17.
+ *   Unused margin: 300 - 280 = 20 numeric ids (waves 2-3 will raise the cap).
  */
 import { writeFileSync, mkdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -399,6 +401,126 @@ const INFILL = [
 ]
 const infillRendered = INFILL.map((p) => ({ id: p.id, ...renderInfill(p) }))
 
+// ════════════════════════════ WAVE 1 — STREET LIFE ════════════════════════════
+// Ground-level density so the streets read as streets: parked vehicles, street
+// furniture, zebra crossings at the plaza junctions, and dense clutter clusters.
+// Box-composed from the infill primitives; fixed literals, no RNG.
+
+// Parked vehicle, front toward local +Z. type 'car' or default 'truck'.
+function renderVehicle(p) {
+  const { id, x, z, rotY } = p
+  const car = p.kind === 'car'
+  const col = p.color ?? 'rust'
+  const ents = []
+  const wx = car ? 0.85 : 1.0, wz = car ? 1.3 : 1.7
+  const wy = car ? 0.3 : 0.4, ws = car ? 0.25 : 0.3, wh = car ? 0.6 : 0.8
+  ;[[-wx, wz], [wx, wz], [-wx, -wz], [wx, -wz]].forEach(([lx, lz], i) =>
+    ents.push(ibox(`${id}-wh${i}`, 'wheel', x, z, rotY, lx, wy, lz, ws, wh, ws, 'pole')))
+  if (car) {
+    ents.push(ibox(`${id}-body`, 'car', x, z, rotY, 0, 0.65, 0, 1.8, 0.8, 4.0, col))
+    ents.push(ibox(`${id}-cab`, 'car cabin', x, z, rotY, 0, 1.3, -0.2, 1.6, 0.65, 2.0, 'pole'))
+    return { ents, rects: [localRect(x, z, rotY, 0, 0, 2.0, 4.2)] }
+  }
+  ents.push(ibox(`${id}-body`, 'truck cargo', x, z, rotY, 0, 1.35, -0.7, 2.2, 1.9, 3.4, col))
+  ents.push(ibox(`${id}-cab`, 'truck cab', x, z, rotY, 0, 1.0, 1.8, 2.1, 1.4, 1.6, col))
+  return { ents, rects: [localRect(x, z, rotY, 0, 0, 2.4, 5.6)] }
+}
+
+// Street furniture: bench / hydrant / bin / mailbox. Compact box compositions.
+function renderFurniture(p) {
+  const { id, x, z, rotY } = p
+  const ents = []
+  if (p.kind === 'bench') {
+    ents.push(ibox(`${id}-seat`, 'bench seat', x, z, rotY, 0, 0.45, 0, 1.6, 0.1, 0.5, 'wood'))
+    ents.push(ibox(`${id}-back`, 'bench back', x, z, rotY, 0, 0.75, -0.22, 1.6, 0.5, 0.08, 'wood'))
+    ents.push(ibox(`${id}-l1`, 'bench leg', x, z, rotY, -0.7, 0.22, 0, 0.1, 0.45, 0.45, 'pole'))
+    ents.push(ibox(`${id}-l2`, 'bench leg', x, z, rotY, 0.7, 0.22, 0, 0.1, 0.45, 0.45, 'pole'))
+    return { ents, rects: [localRect(x, z, rotY, 0, 0, 1.7, 0.7)] }
+  }
+  if (p.kind === 'hydrant') {
+    ents.push(ibox(`${id}-body`, 'hydrant', x, z, rotY, 0, 0.35, 0, 0.3, 0.7, 0.3, 'canvas_red'))
+    ents.push(ibox(`${id}-cap`, 'hydrant cap', x, z, rotY, 0, 0.75, 0, 0.2, 0.15, 0.2, 'rust'))
+    return { ents, rects: [localRect(x, z, rotY, 0, 0, 0.5, 0.5)] }
+  }
+  if (p.kind === 'bin') {
+    ents.push(ibox(`${id}-body`, 'trash bin', x, z, rotY, 0, 0.4, 0, 0.55, 0.8, 0.55, 'pole'))
+    return { ents, rects: [localRect(x, z, rotY, 0, 0, 0.6, 0.6)] }
+  }
+  ents.push(ibox(`${id}-post`, 'mailbox post', x, z, rotY, 0, 0.5, 0, 0.12, 1.0, 0.12, 'pole'))
+  ents.push(ibox(`${id}-box`, 'mailbox', x, z, rotY, 0, 1.05, 0, 0.45, 0.3, 0.3, 'rust'))
+  return { ents, rects: [localRect(x, z, rotY, 0, 0, 0.5, 0.5)] }
+}
+
+// Zebra crossing: rungs perpendicular to travel, arrayed across the road width.
+// axis 'ns' = road runs N-S (rungs long in X, stacked along Z); 'ew' = road E-W.
+// Road decal at stripe height; carries no layout rect (it belongs ON the road).
+function renderCrosswalk(p) {
+  const { id, x, z, axis } = p
+  const ents = []
+  const n = 5, band = 3.0, rung = 7.0
+  for (let i = 0; i < n; i++) {
+    const off = -band / 2 + (i + 0.5) * (band / n)
+    if (axis === 'ns') ents.push(prop(`${id}-s${i}`, 'crosswalk', x, 0.085, z + off, rung, 0.02, 0.5, 'stripe'))
+    else ents.push(prop(`${id}-s${i}`, 'crosswalk', x + off, 0.085, z, 0.5, 0.02, rung, 'stripe'))
+  }
+  return { ents, rects: [] }
+}
+
+// Dense clutter cluster (dense reads better than scattered singles at iso range).
+// Fixed scatter offsets, no RNG.
+function renderCluster(p) {
+  const { id, x, z } = p
+  const ents = []
+  const n = p.n ?? 6
+  const offs = [[0, 0], [1.1, 0.3], [-0.9, 0.6], [0.4, -1.0], [-0.5, -0.7], [1.3, -0.5], [0.2, 1.1]]
+  for (let i = 0; i < n; i++) {
+    const [ox, oz] = offs[i % offs.length]
+    if (i % 2 === 0) { const s = 0.9; ents.push(prop(`${id}-c${i}`, 'crate', x + ox, s / 2, z + oz, s, s, s, 'wood', (i * 0.7) % 1.5)) }
+    else ents.push(prop(`${id}-b${i}`, 'barrel', x + ox, 0.5, z + oz, 0.7, 1.0, 0.7, 'rust'))
+  }
+  return { ents, rects: [localRect(x, z, 0, 0, 0, 3.6, 3.6)] }
+}
+
+function renderWave1(p) {
+  switch (p.type) {
+    case 'vehicle': return renderVehicle(p)
+    case 'furniture': return renderFurniture(p)
+    case 'crosswalk': return renderCrosswalk(p)
+    case 'cluster': return renderCluster(p)
+    default: throw new Error('unknown wave1 type: ' + p.type)
+  }
+}
+
+const WAVE1 = [
+  // ── Zebra crossings just outside the four plaza-road junctions (road decals) ──
+  { type: 'crosswalk', id: 'cw-n', x: 20, z: 6.5, axis: 'ns' },
+  { type: 'crosswalk', id: 'cw-s', x: 20, z: 33.5, axis: 'ns' },
+  { type: 'crosswalk', id: 'cw-w', x: 6.5, z: 20, axis: 'ew' },
+  { type: 'crosswalk', id: 'cw-e', x: 33.5, z: 20, axis: 'ew' },
+
+  // ── Parked vehicles in open dirt by the streets (clear of pads + foundations) ──
+  { type: 'vehicle', id: 'veh-gas', x: -22, z: 28, rotY: 0, color: 'rust' },
+  { type: 'vehicle', id: 'veh-diner', x: -24, z: 8, rotY: Math.PI / 2, kind: 'car', color: 'canvas_teal' },
+  { type: 'vehicle', id: 'veh-garage', x: 44, z: 47, rotY: Math.PI, color: 'concrete' },
+  { type: 'vehicle', id: 'veh-store', x: 58, z: 10, rotY: 0, kind: 'car', color: 'canvas_red' },
+  { type: 'vehicle', id: 'veh-e', x: 35, z: 30, rotY: 0, color: 'wood' },
+
+  // ── Street furniture ringed around the square (clear of the corner stalls) ──
+  { type: 'furniture', id: 'fn-bench1', kind: 'bench', x: 13, z: 17, rotY: Math.PI / 2 },
+  { type: 'furniture', id: 'fn-bench2', kind: 'bench', x: 27, z: 23, rotY: -Math.PI / 2 },
+  { type: 'furniture', id: 'fn-bin1', kind: 'bin', x: 17, z: 13, rotY: 0 },
+  { type: 'furniture', id: 'fn-bin2', kind: 'bin', x: 23, z: 27, rotY: 0 },
+  { type: 'furniture', id: 'fn-hyd1', kind: 'hydrant', x: 13, z: 23, rotY: 0 },
+  { type: 'furniture', id: 'fn-hyd2', kind: 'hydrant', x: 27, z: 17, rotY: 0 },
+  { type: 'furniture', id: 'fn-mail', kind: 'mailbox', x: 20, z: 13, rotY: 0 },
+
+  // ── Dense clutter clusters in open work dirt ──
+  { type: 'cluster', id: 'clu-1', x: -25, z: 3, n: 6 },
+  { type: 'cluster', id: 'clu-2', x: 40, z: 30, n: 6 },
+  { type: 'cluster', id: 'clu-3', x: -22, z: 38, n: 5 },
+]
+const wave1Rendered = WAVE1.map((p) => ({ id: p.id, ...renderWave1(p) }))
+
 // ════════════════════════════ LAYOUT ASSERTION ══════════════════════════════
 // Catch overlaps / out-of-bounds BEFORE writing. Reports every violation.
 function assertLayout() {
@@ -450,8 +572,27 @@ function assertLayout() {
       if (dd > SHELF_R) { errs.push(`INFILL-OFF-SHELF ${irects[i].id} corner(${cx},${cz}) d=${dd.toFixed(1)} > ${SHELF_R}`); break }
     }
   }
+  // Wave 1 street props: may sit on the plaza / sidewalk / lot pads; crosswalks
+  // are road decals (no rect, skipped). Must not overlap a building, an infill
+  // structure, or another prop, must not sit on a road carriageway, and must
+  // stay in bounds + on the shelf.
+  const roadRects = staticRects.filter((s) => s.id.startsWith('road'))
+  const w1rects = wave1Rendered.flatMap((r) => r.rects.map((rc) => ({ id: r.id, r: rc })))
+  for (let i = 0; i < w1rects.length; i++) {
+    for (let j = i + 1; j < w1rects.length; j++) {
+      if (overlap(w1rects[i].r, w1rects[j].r)) errs.push(`OVERLAP ${w1rects[i].id} x ${w1rects[j].id}`)
+    }
+    for (const b of brects) if (overlap(w1rects[i].r, b.r)) errs.push(`OVERLAP ${w1rects[i].id} x ${b.id}`)
+    for (const ir of irects) if (overlap(w1rects[i].r, ir.r)) errs.push(`OVERLAP ${w1rects[i].id} x ${ir.id}`)
+    for (const s of roadRects) if (overlap(w1rects[i].r, s.r)) errs.push(`WAVE1-ON-ROAD ${w1rects[i].id} x ${s.id}`)
+    if (!inSlab(w1rects[i].r)) errs.push(`WAVE1-OUT-OF-BOUNDS ${w1rects[i].id} rect=${JSON.stringify(w1rects[i].r)}`)
+    for (const [cx, cz] of [[w1rects[i].r.x0, w1rects[i].r.z0], [w1rects[i].r.x1, w1rects[i].r.z0], [w1rects[i].r.x0, w1rects[i].r.z1], [w1rects[i].r.x1, w1rects[i].r.z1]]) {
+      const dd = Math.max(Math.abs(cx - TOWN_CX), Math.abs(cz - TOWN_CZ))
+      if (dd > SHELF_R) { errs.push(`WAVE1-OFF-SHELF ${w1rects[i].id} corner(${cx},${cz}) d=${dd.toFixed(1)} > ${SHELF_R}`); break }
+    }
+  }
   if (errs.length) { console.error('LAYOUT ERRORS:\n  ' + errs.join('\n  ')); process.exit(1) }
-  console.log('layout assertion: OK (' + (all.length + irects.length) + ' rects, no overlaps, all in bounds)')
+  console.log('layout assertion: OK (' + (all.length + irects.length + w1rects.length) + ' rects, no overlaps, all in bounds)')
 }
 assertLayout()
 
@@ -503,6 +644,9 @@ for (const l of LOTS) {
 
 // --- Infill & variety (FOURTH): stalls, shacks, shops, water tower, yards ---
 for (const r of infillRendered) for (const e of r.ents) entities.push(e)
+
+// --- Wave 1: street life (vehicles, furniture, crossings, clutter) ---
+for (const r of wave1Rendered) for (const e of r.ents) entities.push(e)
 
 // --- Streetlights lining the stubs (vertical rhythm + scale) ---
 const LAMPS = [
@@ -585,6 +729,7 @@ const scene = {
     canvas_red: { type: 'standard', color: '#a83a32', roughness: 0.9, metalness: 0 },
     canvas_teal: { type: 'standard', color: '#2e7a6c', roughness: 0.9, metalness: 0 },
     canvas_tan: { type: 'standard', color: '#c9b18a', roughness: 0.9, metalness: 0 },
+    stripe: { type: 'standard', color: '#e8e4da', roughness: 0.9, metalness: 0 },
   },
   physics: { gravity: { x: 0, y: 20, z: 0 } },
   entities,
