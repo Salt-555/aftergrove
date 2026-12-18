@@ -27,6 +27,7 @@
 import { createGame, Renderer, resolvePlayPost, loadMaterialTextures } from 'lylla-engine'
 import * as THREE from 'three'
 import moveScript from '../scripts/move.js'
+import { createOcclusion } from './occlusion.js'
 
 window.__boot = null
 window.__game = null
@@ -102,6 +103,11 @@ async function boot() {
   const { config } = resolvePlayPost(scene, {})
   if (config) renderer.setPostFX(config)
 
+  // Camera occlusion cutout: walls/buildings between the iso camera and Wren
+  // hide via render.visible flips so she's never lost behind geometry. Lazy
+  // (needs the renderer + per-frame api); engine has no built-in occlusion.
+  let occl = null
+
   const game = createGame({
     scene,
     // This game's OWN persistence namespace (api.settings/api.save keying).
@@ -122,6 +128,8 @@ async function boot() {
       // Probe seam: the headless control probe reads entities/physics state
       // through this (same pattern as __boot/__game/__renderer).
       if (!window.__api) window.__api = api
+      if (!occl) occl = createOcclusion({ renderer })
+      if (!window.__occlOff) occl.update(api) // __occlOff = QA A/B seam (same pattern as __api)
       renderer.render(api, loop)
       // PIXELATE COMPOSITE — same-task readback: the engine's LOCKED fixed-res
       // buffer is nearest-upscaled into the display's device-pixel backing,
