@@ -506,17 +506,19 @@ function renderFurniture(p) {
   return { ents, rects: [localRect(x, z, rotY, 0, 0, 0.5, 0.5)] }
 }
 
-// Zebra crossing: rungs perpendicular to travel, arrayed across the road width.
-// axis 'ns' = road runs N-S (rungs long in X, stacked along Z); 'ew' = road E-W.
+// Longitudinal zebra crossing: stripes run parallel to vehicle travel and are
+// arrayed across the road width. axis 'ns' = road runs N-S; 'ew' = road E-W.
+// width is the carriageway width; band is the crossing depth along traffic.
 // Road decal at stripe height; carries no layout rect (it belongs ON the road).
 function renderCrosswalk(p) {
   const { id, x, z, axis } = p
   const ents = []
-  const n = 5, band = 3.0, rung = 7.0
+  const n = 5, band = 3.0, width = p.width ?? 6, stripeWidth = 0.5
+  const pitch = width / (n + 1)
   for (let i = 0; i < n; i++) {
-    const off = -band / 2 + (i + 0.5) * (band / n)
-    if (axis === 'ns') ents.push(prop(`${id}-s${i}`, 'crosswalk', x, 0.085, z + off, rung, 0.02, 0.5, 'stripe'))
-    else ents.push(prop(`${id}-s${i}`, 'crosswalk', x + off, 0.085, z, 0.5, 0.02, rung, 'stripe'))
+    const off = -width / 2 + (i + 1) * pitch
+    if (axis === 'ns') ents.push(prop(`${id}-s${i}`, 'crosswalk', x + off, 0.085, z, stripeWidth, 0.02, band, 'stripe'))
+    else ents.push(prop(`${id}-s${i}`, 'crosswalk', x, 0.085, z + off, band, 0.02, stripeWidth, 'stripe'))
   }
   return { ents, rects: [] }
 }
@@ -547,12 +549,14 @@ function renderWave1(p) {
 }
 
 const WAVE1 = [
-  // ── Zebra crossings across the ring at each radial approach and the farm path ──
-  { type: 'crosswalk', id: 'cw-n', x: 20, z: 6.5, axis: 'ew' },
-  { type: 'crosswalk', id: 'cw-s', x: 20, z: 33.5, axis: 'ew' },
-  { type: 'crosswalk', id: 'cw-w', x: 6.5, z: 20, axis: 'ns' },
-  { type: 'crosswalk', id: 'cw-e', x: 33.5, z: 20, axis: 'ns' },
-  { type: 'crosswalk', id: 'cw-farm', x: 28.5, z: 34, axis: 'ew' },
+  // ── Longitudinal zebra crossings across the ring at each radial approach ──
+  // and the farm path. Centers sit on the carriageway centerlines; the helper
+  // arrays five 0.5 m stripes across each 6 m road at a 1 m pitch.
+  { type: 'crosswalk', id: 'cw-n', x: 20, z: 6, axis: 'ew', width: 6 },
+  { type: 'crosswalk', id: 'cw-s', x: 20, z: 34, axis: 'ew', width: 6 },
+  { type: 'crosswalk', id: 'cw-w', x: 6, z: 20, axis: 'ns', width: 6 },
+  { type: 'crosswalk', id: 'cw-e', x: 34, z: 20, axis: 'ns', width: 6 },
+  { type: 'crosswalk', id: 'cw-farm', x: 28.5, z: 34, axis: 'ew', width: 6 },
 
   // ── Parked vehicles in open dirt by the streets (clear of pads + foundations) ──
   { type: 'vehicle', id: 'veh-gas', x: -15, z: 45, rotY: 0, color: 'rust' },
@@ -916,6 +920,42 @@ function assertLayout() {
   // not collide with buildings, infill, street props, or one another.
   if (roadDashEntities.length !== 39 || stopLineEntities.length !== 4 || curbEntities.length !== 32)
     errs.push(`ROAD-DESIGN-COUNT dashes=${roadDashEntities.length} stops=${stopLineEntities.length} curbs=${curbEntities.length}`)
+
+  // Crosswalk decals belong on their host carriageway, with longitudinal
+  // stripes parallel to traffic and a symmetric array across the road width.
+  const crosswalkHosts = {
+    'cw-n': { road: 'ring-n', x: 20, z: 6 },
+    'cw-s': { road: 'ring-s', x: 20, z: 34 },
+    'cw-w': { road: 'ring-w', x: 6, z: 20 },
+    'cw-e': { road: 'ring-e', x: 34, z: 20 },
+    'cw-farm': { road: 'ring-s', x: 28.5, z: 34 },
+  }
+  for (const p of WAVE1.filter((q) => q.type === 'crosswalk')) {
+    const spec = crosswalkHosts[p.id]
+    const host = [...ROADS, ...RING_ROADS, ...LANES].find((r) => r.id === spec?.road)
+    const rendered = wave1Rendered.find((r) => r.id === p.id)
+    if (!spec || !host || !rendered) { errs.push(`CROSSWALK-MISSING ${p.id}`); continue }
+    const hostRect = rect(host.x, host.z, host.sx, host.sz)
+    const hostWidth = p.axis === 'ew' ? host.sz : host.sx
+    if (Math.abs((p.width ?? 6) - hostWidth) > 1e-6) errs.push(`CROSSWALK-WIDTH ${p.id} x ${host.id}`)
+    const stripes = rendered.ents
+    if (stripes.length !== 5) errs.push(`CROSSWALK-COUNT ${p.id} expected 5 got ${stripes.length}`)
+    const avgX = stripes.reduce((s, e) => s + e.components.transform.x, 0) / stripes.length
+    const avgZ = stripes.reduce((s, e) => s + e.components.transform.z, 0) / stripes.length
+    if (Math.abs(avgX - spec.x) > 1e-6 || Math.abs(avgZ - spec.z) > 1e-6)
+      errs.push(`CROSSWALK-CENTER ${p.id} got ${avgX},${avgZ} expected ${spec.x},${spec.z}`)
+    for (const e of stripes) {
+      const t = e.components.transform
+      const r = rect(t.x, t.z, t.scale[0], t.scale[2])
+      if (r.x0 < hostRect.x0 - 1e-6 || r.x1 > hostRect.x1 + 1e-6 || r.z0 < hostRect.z0 - 1e-6 || r.z1 > hostRect.z1 + 1e-6)
+        errs.push(`CROSSWALK-OUTSIDE ${e.id} x ${host.id}`)
+      const along = p.axis === 'ew' ? t.scale[0] : t.scale[2]
+      const across = p.axis === 'ew' ? t.scale[2] : t.scale[0]
+      if (Math.abs(along - 3) > 1e-6 || Math.abs(across - 0.5) > 1e-6)
+        errs.push(`CROSSWALK-ORIENTATION ${e.id} expected longitudinal 3 x 0.5 got ${t.scale[0]} x ${t.scale[2]}`)
+    }
+  }
+
   const curbRects = curbEntities.map((e) => {
     const t = e.components.transform
     return { id: e.id, r: rect(t.x, t.z, t.scale[0], t.scale[2]) }
@@ -1218,7 +1258,7 @@ const scene = {
 }
 
 const out = join(root, 'scenes', 'town.json')
-writeFileSync(out, JSON.stringify(scene, null, 1) + '\n')
+writeFileSync(out, JSON.stringify(scene, null, 2) + '\n')
 console.log('wrote', out, '— entities:', scene.entities.length)
 
 // --- LOT SCHEDULE: measured pads; all six are occupied by hero builds ---
