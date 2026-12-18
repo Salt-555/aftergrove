@@ -36,7 +36,7 @@
  * (yMin 0.00, no baked pad) gets a scene foundation pad. Wren: raw feet -0.435
  * x manifest scale 2 -> physics-proxy y=+0.87.
  *
- * ── ENTITY BUDGET (itemized; 280 total, under nextEntityId 300) ─────────────
+ * ── ENTITY BUDGET (itemized; 330 total, under nextEntityId 600) ─────────────
  *   Spine (75): terrain 1 | floor slab 1 | walls 4 | plaza 1 | roads 4 |
  *     sidewalks 8 | buildings 7 | gas foundation 1 | lot pads 5 | survey
  *     stakes 20 | streetlights 12 | clutter 6 | wren 2 | camera 1 | lights 2.
@@ -46,7 +46,11 @@
  *   Wave 1 street life (83) — per-item record is the WAVE1 array: 5 vehicles
  *     x6 = 30 | 7 furniture (2 benches x4, 2 hydrants x2, 2 bins x1, mailbox
  *     x2) = 16 | 4 crossings x5 = 20 | 3 clutter clusters 6+6+5 = 17.
- *   Unused margin: 300 - 280 = 20 numeric ids (waves 2-3 will raise the cap).
+ *   Wave 2 districts & landmarks (50) — per-item record is the WAVE2 array:
+ *     fountain 5 | tank farm 9 | 3 billboards x4 = 12 | 2 homesteads x12 = 24.
+ *   Reserved margin: 600 - 330 = 270 numeric ids — wave 3 walls (segments,
+ *     corners, gates around the slab perimeter) and wave 4 lot fills (5 sculta
+ *     hero builds replacing 71 provisional infill entities, net -66).
  */
 import { writeFileSync, mkdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -521,6 +525,96 @@ const WAVE1 = [
 ]
 const wave1Rendered = WAVE1.map((p) => ({ id: p.id, ...renderWave1(p) }))
 
+// ════════════════════════════ WAVE 2 — DISTRICTS & LANDMARKS ═════════════════
+// Give each district an identity: a fountain anchoring the square, a tank farm +
+// pipe rack for the industrial cluster by the gas/water tower, roadside
+// billboards facing the streets, and homestead fence runs + clotheslines by the
+// shacks. Box-composed; fixed literals, no RNG.
+
+// Plaza fountain: basin + water + pillar + top basin. Low, walk-around anchor.
+function renderFountain(p) {
+  const { id, x, z } = p
+  const ents = []
+  ents.push(ibox(`${id}-basin`, 'fountain basin', x, z, 0, 0, 0.3, 0, 5.0, 0.6, 5.0, 'stone'))
+  ents.push(ibox(`${id}-water`, 'fountain water', x, z, 0, 0, 0.62, 0, 4.2, 0.1, 4.2, 'water'))
+  ents.push(ibox(`${id}-pillar`, 'fountain pillar', x, z, 0, 0, 1.1, 0, 0.6, 1.6, 0.6, 'stone'))
+  ents.push(ibox(`${id}-top`, 'fountain top basin', x, z, 0, 0, 1.9, 0, 1.6, 0.3, 1.6, 'stone'))
+  ents.push(ibox(`${id}-spout`, 'fountain spout', x, z, 0, 0, 2.25, 0, 0.2, 0.5, 0.2, 'water'))
+  return { ents, rects: [localRect(x, z, 0, 0, 0, 5.2, 5.2)] }
+}
+
+// Tank farm: 3 storage tanks + a pipe rack. Industrial-cluster identity.
+function renderTankFarm(p) {
+  const { id, x, z } = p
+  const ents = []
+  const tank = (tx, tz, i) => {
+    ents.push(ibox(`${id}-tank${i}`, 'storage tank', x, z, 0, tx, 1.5, tz, 2.4, 3.0, 2.4, 'rust_metal'))
+    ents.push(ibox(`${id}-cap${i}`, 'tank cap', x, z, 0, tx, 3.15, tz, 1.6, 0.3, 1.6, 'rust'))
+  }
+  tank(-2.2, -1.2, 0); tank(0.6, -1.2, 1); tank(-0.8, 1.6, 2)
+  ents.push(ibox(`${id}-pipe1`, 'pipe', x, z, 0, -0.8, 2.3, 0.2, 5.5, 0.25, 0.25, 'rust'))
+  ents.push(ibox(`${id}-post1`, 'pipe post', x, z, 0, -2.2, 1.15, 0.2, 0.15, 2.3, 0.15, 'pole'))
+  ents.push(ibox(`${id}-post2`, 'pipe post', x, z, 0, 0.6, 1.15, 0.2, 0.15, 2.3, 0.15, 'pole'))
+  return { ents, rects: [localRect(x, z, 0, 0, 0, 7.0, 5.5)] }
+}
+
+// Billboard: 2 posts + sign face + frame. Sign faces local +Z.
+function renderBillboard(p) {
+  const { id, x, z, rotY } = p
+  const ents = []
+  ents.push(ibox(`${id}-post1`, 'billboard post', x, z, rotY, -1.4, 1.5, 0, 0.2, 3.0, 0.2, 'pole'))
+  ents.push(ibox(`${id}-post2`, 'billboard post', x, z, rotY, 1.4, 1.5, 0, 0.2, 3.0, 0.2, 'pole'))
+  ents.push(ibox(`${id}-frame`, 'billboard frame', x, z, rotY, 0, 3.2, -0.1, 3.6, 2.0, 0.1, 'dark_wood'))
+  ents.push(ibox(`${id}-sign`, 'billboard', x, z, rotY, 0, 3.2, 0, 3.4, 1.8, 0.15, 'canvas_tan'))
+  return { ents, rects: [localRect(x, z, rotY, 0, 0, 3.6, 0.6)] }
+}
+
+// Homestead: fence run (posts + 2 rails) + a clothesline with laundry.
+// Run lies along local X; the clothesline hangs off the +X end.
+function renderHomestead(p) {
+  const { id, x, z, rotY, w } = p
+  const ents = []
+  const fh = 1.3
+  const nPosts = Math.max(2, Math.round(w / 2) + 1)
+  for (let i = 0; i < nPosts; i++) {
+    const px = -w / 2 + (i * w) / (nPosts - 1)
+    ents.push(ibox(`${id}-fp${i}`, 'fence post', x, z, rotY, px, fh / 2, 0, 0.12, fh, 0.12, 'wood'))
+  }
+  ents.push(ibox(`${id}-rail1`, 'fence rail', x, z, rotY, 0, fh * 0.7, 0, w, 0.08, 0.08, 'wood'))
+  ents.push(ibox(`${id}-rail2`, 'fence rail', x, z, rotY, 0, fh * 0.35, 0, w, 0.08, 0.08, 'wood'))
+  ents.push(ibox(`${id}-cl1`, 'clothesline post', x, z, rotY, w / 2 + 1.5, 0.9, 1.0, 0.1, 1.8, 0.1, 'wood'))
+  ents.push(ibox(`${id}-cl2`, 'clothesline post', x, z, rotY, w / 2 + 4.5, 0.9, 1.0, 0.1, 1.8, 0.1, 'wood'))
+  ents.push(ibox(`${id}-line`, 'clothesline', x, z, rotY, w / 2 + 3.0, 1.6, 1.0, 3.0, 0.04, 0.04, 'stripe'))
+  ents.push(ibox(`${id}-cloth1`, 'laundry', x, z, rotY, w / 2 + 2.2, 1.3, 1.0, 0.5, 0.6, 0.05, 'canvas_red'))
+  ents.push(ibox(`${id}-cloth2`, 'laundry', x, z, rotY, w / 2 + 3.6, 1.3, 1.0, 0.5, 0.6, 0.05, 'canvas_teal'))
+  return { ents, rects: [localRect(x, z, rotY, w / 2 + 1.5, 0.5, w + 6, 2.6)] }
+}
+
+function renderWave2(p) {
+  switch (p.type) {
+    case 'fountain': return renderFountain(p)
+    case 'tankfarm': return renderTankFarm(p)
+    case 'billboard': return renderBillboard(p)
+    case 'homestead': return renderHomestead(p)
+    default: throw new Error('unknown wave2 type: ' + p.type)
+  }
+}
+
+const WAVE2 = [
+  // ── Plaza fountain: the square's anchor (low, walk-around) ──
+  { type: 'fountain', id: 'fountain', x: 20, z: 20 },
+  // ── Tank farm + pipe rack: industrial cluster west of the gas ──
+  { type: 'tankfarm', id: 'tanks', x: -27, z: 30 },
+  // ── Roadside billboards in the dirt strips, signs facing their street ──
+  { type: 'billboard', id: 'bb-n', x: 27, z: -12, rotY: faceTo(27, -12, 20, -12) },
+  { type: 'billboard', id: 'bb-s', x: 13, z: 45, rotY: faceTo(13, 45, 20, 45) },
+  { type: 'billboard', id: 'bb-e', x: 40, z: 13, rotY: faceTo(40, 13, 40, 20) },
+  // ── Homesteads: fence + clothesline by the two shacks (residential flavor) ──
+  { type: 'homestead', id: 'hs-xs', x: 1, z: 40, rotY: 0, w: 7 },
+  { type: 'homestead', id: 'hs-s', x: 52, z: 63, rotY: 0, w: 8 },
+]
+const wave2Rendered = WAVE2.map((p) => ({ id: p.id, ...renderWave2(p) }))
+
 // ════════════════════════════ LAYOUT ASSERTION ══════════════════════════════
 // Catch overlaps / out-of-bounds BEFORE writing. Reports every violation.
 function assertLayout() {
@@ -591,8 +685,27 @@ function assertLayout() {
       if (dd > SHELF_R) { errs.push(`WAVE1-OFF-SHELF ${w1rects[i].id} corner(${cx},${cz}) d=${dd.toFixed(1)} > ${SHELF_R}`); break }
     }
   }
+  // Wave 2 districts & landmarks: may sit on the plaza / sidewalk / lot pads
+  // (the fountain anchors the square). Must not overlap a building, an infill
+  // structure, a wave-1 prop, or another wave-2 structure, must not sit on a
+  // road carriageway, and must stay in bounds + on the shelf.
+  const w2rects = wave2Rendered.flatMap((r) => r.rects.map((rc) => ({ id: r.id, r: rc })))
+  for (let i = 0; i < w2rects.length; i++) {
+    for (let j = i + 1; j < w2rects.length; j++) {
+      if (overlap(w2rects[i].r, w2rects[j].r)) errs.push(`OVERLAP ${w2rects[i].id} x ${w2rects[j].id}`)
+    }
+    for (const b of brects) if (overlap(w2rects[i].r, b.r)) errs.push(`OVERLAP ${w2rects[i].id} x ${b.id}`)
+    for (const ir of irects) if (overlap(w2rects[i].r, ir.r)) errs.push(`OVERLAP ${w2rects[i].id} x ${ir.id}`)
+    for (const p of w1rects) if (overlap(w2rects[i].r, p.r)) errs.push(`OVERLAP ${w2rects[i].id} x ${p.id}`)
+    for (const s of roadRects) if (overlap(w2rects[i].r, s.r)) errs.push(`WAVE2-ON-ROAD ${w2rects[i].id} x ${s.id}`)
+    if (!inSlab(w2rects[i].r)) errs.push(`WAVE2-OUT-OF-BOUNDS ${w2rects[i].id} rect=${JSON.stringify(w2rects[i].r)}`)
+    for (const [cx, cz] of [[w2rects[i].r.x0, w2rects[i].r.z0], [w2rects[i].r.x1, w2rects[i].r.z0], [w2rects[i].r.x0, w2rects[i].r.z1], [w2rects[i].r.x1, w2rects[i].r.z1]]) {
+      const dd = Math.max(Math.abs(cx - TOWN_CX), Math.abs(cz - TOWN_CZ))
+      if (dd > SHELF_R) { errs.push(`WAVE2-OFF-SHELF ${w2rects[i].id} corner(${cx},${cz}) d=${dd.toFixed(1)} > ${SHELF_R}`); break }
+    }
+  }
   if (errs.length) { console.error('LAYOUT ERRORS:\n  ' + errs.join('\n  ')); process.exit(1) }
-  console.log('layout assertion: OK (' + (all.length + irects.length + w1rects.length) + ' rects, no overlaps, all in bounds)')
+  console.log('layout assertion: OK (' + (all.length + irects.length + w1rects.length + w2rects.length) + ' rects, no overlaps, all in bounds)')
 }
 assertLayout()
 
@@ -647,6 +760,9 @@ for (const r of infillRendered) for (const e of r.ents) entities.push(e)
 
 // --- Wave 1: street life (vehicles, furniture, crossings, clutter) ---
 for (const r of wave1Rendered) for (const e of r.ents) entities.push(e)
+
+// --- Wave 2: districts & landmarks (fountain, tank farm, billboards, homesteads) ---
+for (const r of wave2Rendered) for (const e of r.ents) entities.push(e)
 
 // --- Streetlights lining the stubs (vertical rhythm + scale) ---
 const LAMPS = [
@@ -712,7 +828,7 @@ entities.push({
 // ════════════════════════════ SCENE + WRITE ═════════════════════════════════
 const scene = {
   version: 3,
-  nextEntityId: 300,
+  nextEntityId: 600,
   materials: {
     ground: { type: 'standard', color: '#ffffff', map: 'texture/dirt', uvRepeat: [40, 40], uvWrapS: 'repeat', uvWrapT: 'repeat', roughness: 0.97, metalness:0 },
     plaza: { type: 'standard', color: '#ffffff', map: 'texture/concrete', uvRepeat: [8, 8], uvWrapS: 'repeat', uvWrapT: 'repeat', roughness: 0.95, metalness: 0 },
@@ -730,6 +846,8 @@ const scene = {
     canvas_teal: { type: 'standard', color: '#2e7a6c', roughness: 0.9, metalness: 0 },
     canvas_tan: { type: 'standard', color: '#c9b18a', roughness: 0.9, metalness: 0 },
     stripe: { type: 'standard', color: '#e8e4da', roughness: 0.9, metalness: 0 },
+    stone: { type: 'standard', color: '#8d8779', roughness: 0.95, metalness: 0 },
+    water: { type: 'standard', color: '#4a7a85', roughness: 0.25, metalness: 0.1 },
   },
   physics: { gravity: { x: 0, y: 20, z: 0 } },
   entities,
