@@ -8,16 +8,20 @@
  *
  * ── LAYOUT (roads & walkways FIRST, buildings SECOND, empty lots THIRD) ──────
  * A small dusty desert town on a FLAT SHELF carved out of rolling landscape:
- *   - A central paved PLAZA (the town square) at (20,20).
- *   - FOUR road stubs radiating N/S/E/W from the plaza edges (asphalt), each
- *     flanked by concrete SIDEWALKS. This is the street spine, laid first.
- *   - SEVEN Sculta buildings seated to FACE THE STREET they front: each facade
+ *   - A central paved PLAZA (the town square) at (20,20), wrapped by an
+ *     eight-piece RING ROAD. Four radial approaches meet the ring's outer edge;
+ *     sidewalks stop at curb returns instead of forming a plain cross.
+ *   - Service lanes reach the southwest clinic; separate footpaths reach the
+ *     farmhouse and the northwest cottage spur. Crossings and curb gaps mark
+ *     the pedestrian routes across the ring.
+ *   - THIRTEEN Sculta buildings seated to FACE THE STREET they front: each facade
  *     points at the road it borders (~2 m back from that road's sidewalk), not
- *     at the camera. Buildings are render-only (no collider).
- *   - FIVE reserved EMPTY LOTS (graded concrete pads + corner survey stakes)
- *     for future Sculta builds. Each lot is a SQUARE pad; with ~1 m clearance
- *     each side an axis-aligned (street-facing) build fits up to (s-2) x (s-2).
- *     The lot schedule is printed at the end of this generator's run.
+ *     at the camera. The farmhouse anchors the southeast lot; the clinic and
+ *     cottage have their own lane-ended lots. Buildings are render-only.
+ *   - SIX graded lots (pads + corner survey stakes) for the hero builds. Each
+ *     lot is a SQUARE pad; with ~1 m clearance each side an axis-aligned
+ *     (street-facing) build fits up to (s-2) x (s-2). The lot schedule is printed
+ *     at the end of this generator's run.
  *
  * ── TERRAIN ─────────────────────────────────══════════════════════════════════
  * A 300x300 heightfield (render-only, NO collider) uses the engine's own
@@ -37,30 +41,32 @@
  * (yMin 0.00, no baked pad) gets a scene foundation pad. Wren: raw feet -0.435
  * x manifest scale 2 -> physics-proxy y=+0.87.
  *
- * ── ENTITY BUDGET (itemized; 672 total, under nextEntityId 1000) ────────────
- *   Spine (80): terrain 1 | floor slab 1 | walls 4 | plaza 1 | roads 4 |
- *     sidewalks 8 | buildings 12 (7 street + 5 hero lot fills) | gas foundation 1 |
- *     lot pads 5 | survey stakes 20 | streetlights 12 | clutter 6 | wren 2 |
- *     camera 1 | lights 2.
+ * ── ENTITY BUDGET (itemized; 776 total, under nextEntityId 1000) ────────────
+ *   Spine (104): terrain 1 | floor slab 1 | walls 4 | plaza 1 | roads 16 (4 radial
+ *     + 8 ring + 2 service-lane + 2 footpath) | sidewalks 8 | buildings 13 (7 street
+ *     + 6 hero lot fills) | gas foundation 1 | lot pads 6 | survey stakes 24 |
+ *     streetlights 18 | clutter 6 | wren 2 | camera 1 | lights 2.
  *   Infill (59) — per-item record is the INFILL array: 4 plaza stalls x9 = 36 |
  *     water tower x15 | schoolyard 8.
- *   Wave 1 street life (83) — per-item record is the WAVE1 array: 5 vehicles
+ *   Wave 1 street life (88) — per-item record is the WAVE1 array: 5 vehicles
  *     x6 = 30 | 7 furniture (2 benches x4, 2 hydrants x2, 2 bins x1, mailbox
- *     x2) = 16 | 4 crossings x5 = 20 | 3 clutter clusters 6+6+5 = 17.
+ *     x2) = 16 | 5 crossings x5 = 25 | 3 clutter clusters 6+6+5 = 17.
  *   Wave 2 districts & landmarks (50) — per-item record is the WAVE2 array:
  *     fountain 5 | tank farm 9 | 3 billboards x4 = 12 | 2 homesteads x12 = 24.
  *   Wave 3 perimeter wall (64) — per-item record is wave3Rendered: 4 sides x
  *     (2 runs x 7 segments + 1 gate) = 60 | 4 corner piers. Parametric Sculta
  *     kit; the fit is owned by tools/sculta/build-wall-kit.mjs.
- *   Wave 4 hero lot fills (5) — BUILDINGS tail: schoolhouse | woodwork | clinic |
- *     forge | cottage. Sculta CSG baked seated (yMin -0.12); bx/bz = glTF-local
- *     bbox centers so the assert rect is the true world footprint.
+ *   Wave 4 hero lot fills (6, included in spine buildings above) — BUILDINGS tail:
+ *     schoolhouse | woodwork | clinic | forge | cottage | farmhouse. Sculta CSG
+ *     baked seated; bx/bz = glTF-local bbox centers for the true assert footprint.
+ *   Road design pass (75) — ROAD_DASHES 39 | STOP_LINES 4 | CURB_RUNS 32.
+ *     Fixed ids and positions are itemized in those arrays and renderCurbRun.
  *   Wave 5 city beyond the walls (336) — literal layout from tools/city-data.mjs
  *     (driver: tools/build-city.mjs, no RNG): 12 street slabs | 160 box-composed
  *     buildings x2 (body + parapet roof) = 320 | 4 rooftop-tank landmarks.
  *     Render-only scenery on the flat CITY_R terrace; the wall ring + invisible
  *     boundaries keep Wren on the shelf.
- *   Reserved margin: 1000 - 672 = 328 numeric ids.
+ *   Reserved margin: 1000 - 776 = 224 numeric ids.
  */
 import { writeFileSync, mkdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -85,6 +91,7 @@ const PILL_RADIUS = 0.35
 const PILL_HEIGHT = 1.8
 const PILL_CENTER_Y = WREN_FEET_RAW * WREN_SCALE + PILL_HEIGHT / 2  // +0.03
 const MOVE_SPEED = 3.4
+const EXPECTED_ENTITY_COUNT = 776 // itemized in the header budget; generation fails on drift
 const TURN_RATE_DEG = 540
 
 // Walkable slab extent (the town). Walls sit on these edges.
@@ -220,24 +227,45 @@ function buildTerrain() {
 }
 
 // ════════════════════════════ LAYOUT DATA ═══════════════════════════════════
-// Street spine (laid FIRST). Plaza + 4 radiating road stubs + flanking sidewalks.
+// Street spine (laid FIRST). A ring road wraps the plaza; four radial approaches
+// meet its outer edge. Every carriageway rectangle touches at an edge, so the
+// pairwise layout assertion can stay strict without hiding intersections.
 const PLAZA = { x: TOWN_CX, z: TOWN_CZ, sx: 22, sz: 22 }               // X[9,31] Z[9,31]
 const ROAD_W = 8, WALK_W = 2.5
 const ROADS = [
-  { id: 'road-n', x: TOWN_CX, z: -11.5, sx: ROAD_W, sz: 41 },          // X[16,24] Z[-32,9]
-  { id: 'road-s', x: TOWN_CX, z: 51.5, sx: ROAD_W, sz: 41 },           // X[16,24] Z[31,72]
-  { id: 'road-w', x: -11.5, z: TOWN_CZ, sx: 41, sz: ROAD_W },          // X[-32,9] Z[16,24]
-  { id: 'road-e', x: 51.5, z: TOWN_CZ, sx: 41, sz: ROAD_W },           // X[31,72] Z[16,24]
+  { id: 'road-n', x: TOWN_CX, z: -14.5, sx: ROAD_W, sz: 35 },          // outer approach X[16,24] Z[-32,3]
+  { id: 'road-s', x: TOWN_CX, z: 54.5, sx: ROAD_W, sz: 35 },           // outer approach X[16,24] Z[37,72]
+  { id: 'road-w', x: -14.5, z: TOWN_CZ, sx: 35, sz: ROAD_W },          // outer approach X[-32,3] Z[16,24]
+  { id: 'road-e', x: 54.5, z: TOWN_CZ, sx: 35, sz: ROAD_W },           // outer approach X[37,72] Z[16,24]
+]
+const RING_ROADS = [
+  { id: 'ring-n', x: 20, z: 6, sx: 22, sz: 6 },                        // X[9,31] Z[3,9]
+  { id: 'ring-s', x: 20, z: 34, sx: 22, sz: 6 },                       // X[9,31] Z[31,37]
+  { id: 'ring-w', x: 6, z: 20, sx: 6, sz: 22 },                        // X[3,9] Z[9,31]
+  { id: 'ring-e', x: 34, z: 20, sx: 6, sz: 22 },                       // X[31,37] Z[9,31]
+  { id: 'ring-nw', x: 6, z: 6, sx: 6, sz: 6 },                         // corner X[3,9] Z[3,9]
+  { id: 'ring-ne', x: 34, z: 6, sx: 6, sz: 6 },                        // corner X[31,37] Z[3,9]
+  { id: 'ring-sw', x: 6, z: 34, sx: 6, sz: 6 },                        // corner X[3,9] Z[31,37]
+  { id: 'ring-se', x: 34, z: 34, sx: 6, sz: 6 },                       // corner X[31,37] Z[31,37]
 ]
 const WALKS = [
-  { id: 'walk-n-w', x: 14.75, z: -11.5, sx: WALK_W, sz: 41 },          // west side of road-n
-  { id: 'walk-n-e', x: 25.25, z: -11.5, sx: WALK_W, sz: 41 },
-  { id: 'walk-s-w', x: 14.75, z: 51.5, sx: WALK_W, sz: 41 },
-  { id: 'walk-s-e', x: 25.25, z: 51.5, sx: WALK_W, sz: 41 },
-  { id: 'walk-w-n', x: -11.5, z: 14.75, sx: 41, sz: WALK_W },          // north side of road-w
-  { id: 'walk-w-s', x: -11.5, z: 25.25, sx: 41, sz: WALK_W },
-  { id: 'walk-e-n', x: 51.5, z: 14.75, sx: 41, sz: WALK_W },
-  { id: 'walk-e-s', x: 51.5, z: 25.25, sx: 41, sz: WALK_W },
+  { id: 'walk-n-w', x: 14.75, z: -14.5, sx: WALK_W, sz: 35 },          // west side of outer road-n
+  { id: 'walk-n-e', x: 25.25, z: -14.5, sx: WALK_W, sz: 35 },
+  { id: 'walk-s-w', x: 14.75, z: 54.5, sx: WALK_W, sz: 35 },           // west side of outer road-s
+  { id: 'walk-s-e', x: 25.25, z: 54.5, sx: WALK_W, sz: 35 },
+  { id: 'walk-w-n', x: -14.5, z: 14.75, sx: 35, sz: WALK_W },          // north side of outer road-w
+  // The west-south sidewalk opens at the service-lane junction (x -31..-26).
+  { id: 'walk-w-s', x: -11.5, z: 25.25, sx: 29, sz: WALK_W },          // x[-26,3]
+  { id: 'walk-e-n', x: 54.5, z: 14.75, sx: 35, sz: WALK_W },
+  { id: 'walk-e-s', x: 54.5, z: 25.25, sx: 35, sz: WALK_W },
+]
+// Service lanes and farm/cottage footpaths. Rectangles touch at their edges
+// rather than overlapping, keeping the pairwise layout assertion exact.
+const LANES = [
+  { id: 'lane-w', x: -28.5, z: 42.25, sx: 5, sz: 36.5 },                // X[-31,-26] Z[24,60.5]
+  { id: 'lane-clinic', x: -23.75, z: 58, sx: 4.5, sz: 5 },              // X[-26,-21.5] Z[55.5,60.5]
+  { id: 'lane-farm', x: 28.5, z: 40, sx: 3, sz: 6, material: 'concrete', y: 0.045, th: 0.06 }, // ring to farmhouse, X[27,30] Z[37,43]
+  { id: 'lane-nw', x: 8.5, z: -14, sx: 10, sz: 4, material: 'concrete', y: 0.045, th: 0.06 }, // cottage spur, X[3.5,13.5] Z[-16,-12]
 ]
 
 // Buildings (placed SECOND), seated to FACE THE STREET they front. Each sits ~2 m
@@ -258,7 +286,7 @@ const BUILDINGS = [
   // West side of road-s, facing east across the sidewalk.
   { id: 'b-bar',    name: 'bar / cantina (Sculta CSG)',    model: 'model/bar_sculta',         x: 5,   z: 55,  rotY: FACE_E, fw: 13.0,  fd: 12.5, hh: 7.72, y0: -0.12 },
   // South side of road-e, facing north across the sidewalk.
-  { id: 'b-garage', name: 'Rustline Garage (Sculta CSG)',  model: 'model/fortified_garage',   x: 52,  z: 36,  rotY: FACE_N, fw: 17.0,  fd: 15.0, hh: 11.86, y0: -0.30 },
+  { id: 'b-garage', name: 'Rustline Garage (Sculta CSG)',  model: 'model/fortified_garage',   x: 54,   z: 36,  rotY: FACE_N, fw: 17.0,  fd: 15.0, hh: 11.86, y0: -0.30 },
   // ── Wave 4: hero lot fills (Sculta CSG, baked seated at yMin -0.12). ──
   // bx/bz = the model's glTF-local bbox center, so the assert rect (localRect
   // branch below) is the TRUE world footprint; (x,z) is the model origin that
@@ -266,9 +294,12 @@ const BUILDINGS = [
   // sits 1.75 m from the yard-l fence (front z -11.65 -> z -18.9).
   { id: 'b-school',   name: 'schoolhouse (Sculta CSG)', model: 'model/schoolhouse_sculta', x: -20,    z: -18.9,  rotY: FACE_S, fw: 13.6, fd: 11.85, hh: 5.24, y0: -0.12, bx: 0,    bz: 1.325,  lot: 'lot-l' },
   { id: 'b-woodwork', name: 'woodwork (Sculta CSG)',    model: 'model/woodwork_sculta',    x: 49.45,  z: -20.95, rotY: FACE_S, fw: 12.5, fd: 9.3,   hh: 4.52, y0: -0.12, bx: 0.55, bz: 0.95,   lot: 'lot-m' },
-  { id: 'b-clinic',   name: 'clinic (Sculta CSG)',      model: 'model/clinic_sculta',      x: 33.325, z: 52,     rotY: FACE_W, fw: 7.1,  fd: 8.45,  hh: 3.40, y0: -0.12, bx: 0,    bz: -1.175, lot: 'lot-m2' },
+  { id: 'b-clinic',   name: 'clinic (Sculta CSG, lane cul-de-sac)', model: 'model/clinic_sculta', x: -16.175, z: 58, rotY: FACE_W, fw: 7.1,  fd: 8.45,  hh: 3.40, y0: -0.12, bx: 0,    bz: -1.175, lot: 'lot-clinic' },
   { id: 'b-forge',    name: 'forge (Sculta CSG)',       model: 'model/forge_sculta',       x: 55,     z: 55.02,  rotY: FACE_N, fw: 6.6,  fd: 6.64,  hh: 6.59, y0: -0.12, bx: 0,    bz: 0.02,   lot: 'lot-s' },
-  { id: 'b-cottage',  name: 'cottage (Sculta CSG)',     model: 'model/cottage_sculta',     x: 3,      z: 33.65,  rotY: FACE_N, fw: 6.5,  fd: 6.1,   hh: 5.00, y0: -0.12, bx: 0,    bz: 0.65,   lot: 'lot-xs' },
+  { id: 'b-cottage',  name: 'cottage (Sculta CSG, northwest spur)', model: 'model/cottage_sculta', x: -2.65, z: -14, rotY: FACE_E, fw: 6.5, fd: 6.1, hh: 5.00, y0: -0.12, bx: 0, bz: 0.65, lot: 'lot-xs' },
+  // Farmhouse: measured GLB bbox 15.8 x 13.8 m, seated yMin -0.18. FACE_W
+  // presents the front and detailed -X hydroponic side to the iso camera.
+  { id: 'b-farmhouse', name: 'post-apocalyptic hydroponic farmhouse (Sculta CSG)', model: 'model/farmhouse_sculta', x: 36.7, z: 52.6, rotY: FACE_W, fw: 15.8, fd: 13.8, hh: 7.405, y0: -0.18, bx: -0.6, bz: 1.2, lot: 'lot-m2' },
 ]
 const GARAGE_PARTS = {
   shop_walls: 'stucco', shop_parapet: 'stucco', shop_patches: 'rust_metal', shop_roof: 'rust_metal',
@@ -277,17 +308,17 @@ const GARAGE_PARTS = {
   shack_trim: 'wood_planks', fence_panels: 'wood_planks', chimney: 'rust_metal', gutter: 'rust_metal', downspout: 'rust_metal',
 }
 
-// Lots (THIRD). All five pads are now occupied by the wave-4 hero Sculta builds
-// (BUILDINGS tail); the pads stay as the graded apron under each build and the
-// stakes mark the corners. Builds face the street (axis-aligned), so with ~1 m
-// clearance/side a build fits up to (s-2) x (s-2). Positions verified clear of
-// the re-seated buildings by the assertion.
+// Lots (THIRD). All six pads are occupied by hero Sculta builds (BUILDINGS tail);
+// the pads stay as the graded apron under each build and the stakes mark the corners.
+// Builds face the street (axis-aligned), so with ~1 m clearance/side a build fits
+// up to (s-2) x (s-2). Positions verified clear of the other buildings by the assertion.
 const LOTS = [
   { id: 'lot-l',  x: -20,  z: -14, s: 20, cls: 'large',  note: 'max ~18x18' },
   { id: 'lot-m',  x: 50,   z: -20, s: 16, cls: 'medium', note: 'max ~14x14' },
-  { id: 'lot-m2', x: 34.5, z: 52,  s: 15, cls: 'medium', note: 'max ~13x13' },
+  { id: 'lot-m2', x: 35.5, z: 52,  s: 18, cls: 'farm',   note: 'farmhouse 15.8x13.8' },
   { id: 'lot-s',  x: 55,   z: 55,  s: 13, cls: 'small',  note: 'max ~11x11' },
-  { id: 'lot-xs', x: 3,    z: 33,  s: 11, cls: 'shack',  note: 'max ~9x9' },
+  { id: 'lot-xs', x: -2,   z: -14, s: 11, cls: 'spur',    note: 'cottage on northwest spur' },
+  { id: 'lot-clinic', x: -15, z: 58, s: 13, cls: 'cul-de-sac', note: 'clinic at lane end' },
 ]
 
 // ════════════════════════════ INFILL & VARIETY ═══════════════════════════════
@@ -416,8 +447,8 @@ const INFILL = [
   { type: 'stall', id: 'stall-sw', x: 12.5, z: 27.5, rotY: faceTo(12.5, 27.5, 20, 20), mat: 'canvas_tan' },
   { type: 'stall', id: 'stall-se', x: 27.5, z: 27.5, rotY: faceTo(27.5, 27.5, 20, 20), mat: 'canvas_red' },
 
-  // ── Water tower: SW industrial cluster beside the gas ──
-  { type: 'watertower', id: 'wtower', x: -24, z: 44 },
+  // ── Water tower: shifted east of the new service lane, beside the gas district ──
+  { type: 'watertower', id: 'wtower', x: -20, z: 44 },
 
   // ── Schoolyard for b-school — the only provisional build that survived wave 4.
   // Every other lot build was replaced by its Sculta hero (see BUILDINGS tail).
@@ -516,18 +547,19 @@ function renderWave1(p) {
 }
 
 const WAVE1 = [
-  // ── Zebra crossings just outside the four plaza-road junctions (road decals) ──
-  { type: 'crosswalk', id: 'cw-n', x: 20, z: 6.5, axis: 'ns' },
-  { type: 'crosswalk', id: 'cw-s', x: 20, z: 33.5, axis: 'ns' },
-  { type: 'crosswalk', id: 'cw-w', x: 6.5, z: 20, axis: 'ew' },
-  { type: 'crosswalk', id: 'cw-e', x: 33.5, z: 20, axis: 'ew' },
+  // ── Zebra crossings across the ring at each radial approach and the farm path ──
+  { type: 'crosswalk', id: 'cw-n', x: 20, z: 6.5, axis: 'ew' },
+  { type: 'crosswalk', id: 'cw-s', x: 20, z: 33.5, axis: 'ew' },
+  { type: 'crosswalk', id: 'cw-w', x: 6.5, z: 20, axis: 'ns' },
+  { type: 'crosswalk', id: 'cw-e', x: 33.5, z: 20, axis: 'ns' },
+  { type: 'crosswalk', id: 'cw-farm', x: 28.5, z: 34, axis: 'ew' },
 
   // ── Parked vehicles in open dirt by the streets (clear of pads + foundations) ──
-  { type: 'vehicle', id: 'veh-gas', x: -22, z: 28, rotY: 0, color: 'rust' },
+  { type: 'vehicle', id: 'veh-gas', x: -15, z: 45, rotY: 0, color: 'rust' },
   { type: 'vehicle', id: 'veh-diner', x: -24, z: 8, rotY: Math.PI / 2, kind: 'car', color: 'canvas_teal' },
-  { type: 'vehicle', id: 'veh-garage', x: 44, z: 47, rotY: Math.PI, color: 'concrete' },
+  { type: 'vehicle', id: 'veh-garage', x: 47, z: 47, rotY: Math.PI, color: 'concrete' },
   { type: 'vehicle', id: 'veh-store', x: 58, z: 10, rotY: 0, kind: 'car', color: 'canvas_red' },
-  { type: 'vehicle', id: 'veh-e', x: 35, z: 30, rotY: 0, color: 'wood' },
+  { type: 'vehicle', id: 'veh-e', x: 42, z: 34, rotY: 0, color: 'wood' },
 
   // ── Street furniture ringed around the square (clear of the corner stalls) ──
   { type: 'furniture', id: 'fn-bench1', kind: 'bench', x: 13, z: 17, rotY: Math.PI / 2 },
@@ -540,7 +572,7 @@ const WAVE1 = [
 
   // ── Dense clutter clusters in open work dirt ──
   { type: 'cluster', id: 'clu-1', x: -25, z: 3, n: 6 },
-  { type: 'cluster', id: 'clu-2', x: 40, z: 30, n: 6 },
+  { type: 'cluster', id: 'clu-2', x: 42, z: 28, n: 6 },
   { type: 'cluster', id: 'clu-3', x: -22, z: 38, n: 5 },
 ]
 const wave1Rendered = WAVE1.map((p) => ({ id: p.id, ...renderWave1(p) }))
@@ -623,8 +655,8 @@ function renderWave2(p) {
 const WAVE2 = [
   // ── Plaza fountain: the square's anchor (low, walk-around) ──
   { type: 'fountain', id: 'fountain', x: 20, z: 20 },
-  // ── Tank farm + pipe rack: industrial cluster west of the gas ──
-  { type: 'tankfarm', id: 'tanks', x: -27, z: 30 },
+  // ── Tank farm + pipe rack: shifted east of the service lane, beside the gas ──
+  { type: 'tankfarm', id: 'tanks', x: -22, z: 30 },
   // ── Roadside billboards in the dirt strips, signs facing their street ──
   { type: 'billboard', id: 'bb-n', x: 27, z: -12, rotY: faceTo(27, -12, 20, -12) },
   { type: 'billboard', id: 'bb-s', x: 13, z: 45, rotY: faceTo(13, 45, 20, 45) },
@@ -634,6 +666,69 @@ const WAVE2 = [
   { type: 'homestead', id: 'hs-s', x: 52, z: 63, rotY: 0, w: 8 },
 ]
 const wave2Rendered = WAVE2.map((p) => ({ id: p.id, ...renderWave2(p) }))
+
+// ════════════════════ ROAD DESIGN PASS — MARKINGS + CURBS ════════════════════
+// Fixed literals only. Dashes are road decals (no layout rect); their positions
+// avoid the five zebra crossings and the four stop lines. 39 dashes + 4 stop
+// lines + 32 curb stones = 75 entities in this pass.
+const ROAD_DASHES = [
+  // Ring north / south: long axis X. South has a gap at the farm crossing.
+  [11, 6, 'ew'], [14, 6, 'ew'], [26, 6, 'ew'], [29, 6, 'ew'],
+  [11, 34, 'ew'], [14, 34, 'ew'], [25.5, 34, 'ew'],
+  // Ring west / east: long axis Z.
+  [6, 11, 'ns'], [6, 14, 'ns'], [6, 26, 'ns'], [6, 29, 'ns'],
+  [34, 11, 'ns'], [34, 14, 'ns'], [34, 26, 'ns'], [34, 29, 'ns'],
+  // Radial approaches: six dashes per road, clear of stop lines and gates.
+  [20, -28, 'ns'], [20, -22, 'ns'], [20, -16, 'ns'], [20, -10, 'ns'], [20, -4, 'ns'], [20, -1, 'ns'],
+  [20, 42, 'ns'], [20, 48, 'ns'], [20, 54, 'ns'], [20, 60, 'ns'], [20, 66, 'ns'], [20, 70, 'ns'],
+  [-28, 20, 'ew'], [-22, 20, 'ew'], [-16, 20, 'ew'], [-10, 20, 'ew'], [-4, 20, 'ew'], [-1, 20, 'ew'],
+  [42, 20, 'ew'], [48, 20, 'ew'], [54, 20, 'ew'], [60, 20, 'ew'], [66, 20, 'ew'], [70, 20, 'ew'],
+]
+const roadDashEntities = ROAD_DASHES.map(([x, z, axis], i) => {
+  const alongX = axis === 'ew'
+  return prop(`road-dash-${String(i + 1).padStart(2, '0')}`, 'road centerline dash',
+    x, 0.0925, z, alongX ? 2.4 : 0.24, 0.035, alongX ? 0.24 : 2.4, 'stripe')
+})
+const STOP_LINES = [
+  { id: 'stop-n', x: 20, z: 1.5, sx: 7.2, sz: 0.3 },
+  { id: 'stop-s', x: 20, z: 38.5, sx: 7.2, sz: 0.3 },
+  { id: 'stop-w', x: 1.5, z: 20, sx: 0.3, sz: 7.2 },
+  { id: 'stop-e', x: 38.5, z: 20, sx: 0.3, sz: 7.2 },
+]
+const stopLineEntities = STOP_LINES.map((p) =>
+  prop(p.id, 'stop line', p.x, 0.0925, p.z, p.sx, 0.035, p.sz, 'stripe'))
+
+// Curb runs are [id, axis, fixed coordinate, start, end]. Axis x runs along X
+// at a fixed Z; axis z runs along Z at a fixed X. The inner runs inset 0.5 m at
+// plaza corners, leaving clean curb returns instead of overlapping stones.
+const CURB_RUNS = [
+  // Outer ring edge; gaps are the four radial approaches and the farm path.
+  ['curb-out-n-w', 'x', 2.82, 9, 16], ['curb-out-n-e', 'x', 2.82, 24, 31],
+  ['curb-out-s-w', 'x', 37.18, 9, 16], ['curb-out-s-e1', 'x', 37.18, 24, 27], ['curb-out-s-e2', 'x', 37.18, 30, 31],
+  ['curb-out-w-n', 'z', 2.82, 9, 16], ['curb-out-w-s', 'z', 2.82, 24, 31],
+  ['curb-out-e-n', 'z', 37.18, 9, 16], ['curb-out-e-s', 'z', 37.18, 24, 31],
+  // Plaza island edge; 0.5 m corner insets and the farm-crossing gap.
+  ['curb-in-n-w', 'x', 9.18, 9.5, 16], ['curb-in-n-e', 'x', 9.18, 24, 30.5],
+  ['curb-in-s-w', 'x', 30.82, 9.5, 16], ['curb-in-s-e1', 'x', 30.82, 24, 27], ['curb-in-s-e2', 'x', 30.82, 30, 30.5],
+  ['curb-in-w-n', 'z', 9.18, 9.5, 16], ['curb-in-w-s', 'z', 9.18, 24, 30.5],
+  ['curb-in-e-n', 'z', 30.82, 9.5, 16], ['curb-in-e-s', 'z', 30.82, 24, 30.5],
+]
+function renderCurbRun([id, axis, fixed, start, end]) {
+  const length = end - start
+  const n = Math.max(1, Math.round(length / 3.5))
+  const pitch = length / n
+  const segment = pitch - 0.18
+  const ents = []
+  for (let i = 0; i < n; i++) {
+    const along = start + (i + 0.5) * pitch
+    const x = axis === 'x' ? along : fixed
+    const z = axis === 'x' ? fixed : along
+    ents.push(prop(`${id}-${i + 1}`, 'curb stone', x, 0.11, z,
+      axis === 'x' ? segment : 0.32, 0.22, axis === 'x' ? 0.32 : segment, 'stone'))
+  }
+  return ents
+}
+const curbEntities = CURB_RUNS.flatMap(renderCurbRun)
 
 // ════════════════════════ WAVE 3: PERIMETER WALL (parametric Sculta kit) ════
 // Fit is owned by tools/sculta/build-wall-kit.mjs: it computes the segment
@@ -740,6 +835,8 @@ function assertLayout() {
   const staticRects = [
     { id: 'plaza', r: rect(PLAZA.x, PLAZA.z, PLAZA.sx, PLAZA.sz) },
     ...ROADS.map((r) => ({ id: r.id, r: rect(r.x, r.z, r.sx, r.sz) })),
+    ...RING_ROADS.map((r) => ({ id: r.id, r: rect(r.x, r.z, r.sx, r.sz) })),
+    ...LANES.map((r) => ({ id: r.id, r: rect(r.x, r.z, r.sx, r.sz) })),
     ...WALKS.map((w) => ({ id: w.id, r: rect(w.x, w.z, w.sx, w.sz) })),
   ]
   const all = [...brects, ...lrects, ...staticRects]
@@ -763,7 +860,7 @@ function assertLayout() {
   }
   // Infill structures: MAY sit on the plaza or a lot pad, but must not overlap a
   // building, another infill, or block a road/sidewalk; must stay in bounds + on shelf.
-  const streetRects = staticRects.filter((s) => s.id.startsWith('road') || s.id.startsWith('walk'))
+  const streetRects = staticRects.filter((s) => /^(road|ring|walk|lane)/.test(s.id))
   const irects = infillRendered.flatMap((r) => r.rects.map((rc) => ({ id: r.id, r: rc })))
   for (let i = 0; i < irects.length; i++) {
     for (let j = i + 1; j < irects.length; j++) {
@@ -781,7 +878,7 @@ function assertLayout() {
   // are road decals (no rect, skipped). Must not overlap a building, an infill
   // structure, or another prop, must not sit on a road carriageway, and must
   // stay in bounds + on the shelf.
-  const roadRects = staticRects.filter((s) => s.id.startsWith('road'))
+  const roadRects = staticRects.filter((s) => /^(road|ring|lane)/.test(s.id))
   const w1rects = wave1Rendered.flatMap((r) => r.rects.map((rc) => ({ id: r.id, r: rc })))
   for (let i = 0; i < w1rects.length; i++) {
     for (let j = i + 1; j < w1rects.length; j++) {
@@ -814,6 +911,23 @@ function assertLayout() {
       const dd = Math.max(Math.abs(cx - TOWN_CX), Math.abs(cz - TOWN_CZ))
       if (dd > SHELF_R) { errs.push(`WAVE2-OFF-SHELF ${w2rects[i].id} corner(${cx},${cz}) d=${dd.toFixed(1)} > ${SHELF_R}`); break }
     }
+  }
+  // Road design pass: curbs may touch a carriageway or sidewalk edge, but must
+  // not collide with buildings, infill, street props, or one another.
+  if (roadDashEntities.length !== 39 || stopLineEntities.length !== 4 || curbEntities.length !== 32)
+    errs.push(`ROAD-DESIGN-COUNT dashes=${roadDashEntities.length} stops=${stopLineEntities.length} curbs=${curbEntities.length}`)
+  const curbRects = curbEntities.map((e) => {
+    const t = e.components.transform
+    return { id: e.id, r: rect(t.x, t.z, t.scale[0], t.scale[2]) }
+  })
+  for (let i = 0; i < curbRects.length; i++) {
+    for (let j = i + 1; j < curbRects.length; j++)
+      if (overlap(curbRects[i].r, curbRects[j].r)) errs.push(`CURB-OVERLAP ${curbRects[i].id} x ${curbRects[j].id}`)
+    for (const b of brects) if (overlap(curbRects[i].r, b.r)) errs.push(`CURB-HITS-BUILDING ${curbRects[i].id} x ${b.id}`)
+    for (const ir of irects) if (overlap(curbRects[i].r, ir.r)) errs.push(`CURB-HITS-INFILL ${curbRects[i].id} x ${ir.id}`)
+    for (const p of w1rects) if (overlap(curbRects[i].r, p.r)) errs.push(`CURB-HITS-WAVE1 ${curbRects[i].id} x ${p.id}`)
+    for (const p of w2rects) if (overlap(curbRects[i].r, p.r)) errs.push(`CURB-HITS-WAVE2 ${curbRects[i].id} x ${p.id}`)
+    if (!inSlab(curbRects[i].r)) errs.push(`CURB-OUT-OF-BOUNDS ${curbRects[i].id}`)
   }
   // Wave 3 perimeter wall: ring infrastructure ON the slab boundary. Segment
   // ends embed 0.15 m into piers/pylons/neighbours by design (parametric fit,
@@ -918,9 +1032,11 @@ entities.push(colliderOnly('wall-e', 'invisible boundary', SLAB_MAX + 0.5, 1.5, 
 entities.push(colliderOnly('wall-n', 'invisible boundary', SLAB_C, 1.5, SLAB_MIN - 0.5, { shape: 'box', hx: SLAB_HALF, hy: 2, hz: 0.5 }))
 entities.push(colliderOnly('wall-s', 'invisible boundary', SLAB_C, 1.5, SLAB_MAX + 0.5, { shape: 'box', hx: SLAB_HALF, hy: 2, hz: 0.5 }))
 
-// --- Plaza + roads + sidewalks (the street spine, FIRST) ---
+// --- Plaza + main roads + service lane + sidewalks (the street spine, FIRST) ---
 entities.push(slab('plaza', 'town plaza (paved square)', PLAZA.x, PLAZA.z, PLAZA.sx, PLAZA.sz, 'plaza', 0.03, 0.06))
 for (const r of ROADS) entities.push(slab(r.id, r.id + ' (asphalt)', r.x, r.z, r.sx, r.sz, 'road', 0.045, 0.06))
+for (const r of RING_ROADS) entities.push(slab(r.id, r.id + ' (ring road)', r.x, r.z, r.sx, r.sz, 'road', 0.045, 0.06))
+for (const r of LANES) entities.push(slab(r.id, r.id + (r.material ? ' (footpath)' : ' (service lane)'), r.x, r.z, r.sx, r.sz, r.material || 'road', r.y ?? 0.04, r.th ?? 0.05))
 for (const w of WALKS) entities.push(slab(w.id, w.id + ' (sidewalk)', w.x, w.z, w.sx, w.sz, 'concrete', 0.05, 0.10))
 
 // --- Buildings (SECOND), in the quadrant blocks, facades to their street ---
@@ -940,7 +1056,7 @@ for (const b of BUILDINGS) {
 // Gas has no baked pad (yMin 0.00) -> a scene foundation seats it.
 entities.push(foundation('fnd-gas', -12, 34, 12.5, 13))
 
-// --- Empty lots (THIRD): graded pad + 4 corner survey stakes ---
+// --- Graded hero lots (THIRD): pad + 4 corner survey stakes ---
 for (const l of LOTS) {
   entities.push(slab(l.id, `reserved lot (${l.cls}, ${l.s}x${l.s})`, l.x, l.z, l.s, l.s, 'concrete', 0.03, 0.06))
   const h = l.s / 2 - 0.4
@@ -958,6 +1074,11 @@ for (const r of wave1Rendered) for (const e of r.ents) entities.push(e)
 
 // --- Wave 2: districts & landmarks (fountain, tank farm, billboards, homesteads) ---
 for (const r of wave2Rendered) for (const e of r.ents) entities.push(e)
+
+// --- Road design pass: centerlines, stop lines, and modular curb stones ---
+for (const e of roadDashEntities) entities.push(e)
+for (const e of stopLineEntities) entities.push(e)
+for (const e of curbEntities) entities.push(e)
 
 // --- Wave 3: perimeter wall (parametric Sculta kit; fit owned by build-wall-kit.mjs) ---
 for (const r of wave3Rendered) entities.push(r.ent)
@@ -998,6 +1119,8 @@ const LAMPS = [
   [14.75, 38], [25.25, 38], [14.75, 62], [25.25, 62],         // road-s
   [-24, 14.75], [-4, 14.75],                                   // road-w
   [38, 14.75], [62, 14.75],                                    // road-e
+  [-24.5, 34], [-24.5, 50],                                    // service-lane rhythm
+  [12, 1], [28, 1], [12, 38], [39, 28],                         // ring-road outer-edge rhythm
 ]
 LAMPS.forEach(([x, z], i) => entities.push(prop('lamp-' + (i + 1), 'streetlight', x, 1.9, z, 0.18, 3.8, 0.18, 'pole')))
 
@@ -1053,6 +1176,14 @@ entities.push({
   },
 })
 
+// Generation gates: every road-like constant must emit, and the itemized budget
+// must match the actual scene. This catches helpers that build but never push.
+const requiredRoadIds = [...ROADS, ...RING_ROADS, ...LANES].map((r) => r.id)
+const missingRoadIds = requiredRoadIds.filter((id) => !entities.some((e) => e.id === id))
+if (missingRoadIds.length) throw new Error('Missing road entities: ' + missingRoadIds.join(', '))
+if (entities.length !== EXPECTED_ENTITY_COUNT)
+  throw new Error(`Entity budget drift: expected ${EXPECTED_ENTITY_COUNT}, got ${entities.length}`)
+
 // ════════════════════════════ SCENE + WRITE ═════════════════════════════════
 const scene = {
   version: 3,
@@ -1090,8 +1221,8 @@ const out = join(root, 'scenes', 'town.json')
 writeFileSync(out, JSON.stringify(scene, null, 1) + '\n')
 console.log('wrote', out, '— entities:', scene.entities.length)
 
-// --- LOT SCHEDULE: measured pads; all five are now filled by the wave-4 heroes ---
-console.log('\nLOT SCHEDULE — pads now occupied by wave-4 hero builds (b-school, b-woodwork, b-clinic, b-forge, b-cottage):')
+// --- LOT SCHEDULE: measured pads; all six are occupied by hero builds ---
+console.log('\nLOT SCHEDULE — pads occupied by hero builds (b-school, b-woodwork, b-clinic, b-forge, b-cottage, b-farmhouse):')
 console.log('  A lot pad is s x s m. With ~1 m clearance each side an axis-aligned build fits up to (s-2) x (s-2).')
 console.log('  Design the footprint to the lot, seat it facade-to-street at y=0.\n')
 for (const l of LOTS) {

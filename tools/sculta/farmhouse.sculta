@@ -1,0 +1,294 @@
+# Aftergrove post-apocalyptic hydroponic farmhouse
+# Z-up, metres. Front = -Y. Detailed camera-facing side = -X.
+# Aftergrove iso placement: transform.rot.y = -pi/2 (-90 degrees).
+# That rotation presents the front and detailed -X side to the yaw-45 camera.
+# Rear (+Y) and right (+X) are intentionally simple for the isometric view.
+# Origin is the house centre; site grade is z=0. Front sign reads GROW.
+units("m")
+
+# ============================================================ SITE
+site_pad = box(15.8, 13.8, 0.18, at=(-0.6, -1.2, -0.09))
+  | mat("concrete", color=(0.52, 0.50, 0.44), roughness=0.95)
+
+foundation = box(9.0, 7.0, 0.30, at=(0, 0, 0.03))
+  | mat("stucco_dark", color=(0.48, 0.46, 0.38), roughness=0.95)
+
+# Thin dirt patches sit above the pad, not coplanar with it.
+yard_dirt = [box(4.2, 2.0, 0.04, at=(-5.7, -5.7, 0.02)), box(3.0, 3.8, 0.04, at=(-6.4, 0.4, 0.02))]
+  | mat("soil", color=(0.20, 0.14, 0.09), roughness=1.0)
+
+# ============================================================ HOUSE SHELL
+# Openings are recesses, not through-holes. Cutters overshoot the exterior face.
+walls = box(8.4, 6.4, 3.34, at=(0, 0, 1.83))
+  | cut(box(1.35, 0.90, 2.30), at=[(-1.5, -3.2, 1.35)])
+  | cut(box(1.90, 0.90, 1.35), at=[(1.5, -3.2, 1.85)])
+  | cut(box(0.90, 1.30, 1.30), at=[(-4.2, -1.25, 1.90)])
+  | cut(box(0.90, 1.30, 1.20), at=[(-4.2, 1.25, 1.90)])
+  | mat("stucco", color=(0.72, 0.68, 0.56), roughness=0.92)
+
+# Heavy foundation reveal and faded horizontal utility stripe.
+base_bands = [box(8.46, 0.12, 0.55, at=(0, -3.22, 0.44)), box(0.12, 6.46, 0.55, at=(-4.22, 0, 0.44))]
+  | mat("stucco_dark", color=(0.48, 0.46, 0.38), roughness=0.95)
+
+wall_stripes = [box(8.44, 0.10, 0.18, at=(0, -3.23, 2.85)), box(0.10, 6.44, 0.18, at=(-4.23, 0, 2.85))]
+  | mat("teal", color=(0.16, 0.42, 0.40), metallic=0.25, roughness=0.65)
+
+corner_trims = [box(0.18, 0.18, 3.34, at=(-4.18, -3.18, 1.83)), box(0.18, 0.18, 3.34, at=(4.18, -3.18, 1.83)), box(0.18, 0.18, 3.34, at=(-4.18, 3.18, 1.83)), box(0.18, 0.18, 3.34, at=(4.18, 3.18, 1.83))]
+  | mat("wood", color=(0.32, 0.22, 0.14), roughness=0.9)
+
+# Large enough ribs and patches to read at town-iso distance.
+front_ribs = [box(0.07, 0.07, 1.60, at=(x, -3.25, 1.55)) for x in (-3.9, -3.3, -2.7, -0.3, 0.3, 2.8, 3.4, 4.0)]
+  | mat("metal_dark", color=(0.20, 0.24, 0.24), metallic=0.3, roughness=0.7)
+
+left_ribs = [box(0.07, 0.07, 1.60, at=(-4.25, y, 1.55)) for y in (-2.8, -2.2, 0.0, 2.2, 2.8)]
+  | mat("metal_dark", color=(0.20, 0.24, 0.24), metallic=0.3, roughness=0.7)
+
+rust_patches = [box(0.90, 0.08, 0.55, at=(-3.45, -3.25, 0.95)), box(0.70, 0.08, 0.35, at=(3.45, -3.25, 2.95)), box(0.08, 1.10, 0.65, at=(-4.25, 2.55, 0.95)), box(0.08, 0.75, 0.45, at=(-4.25, 2.55, 2.75))]
+  | mat("rust", color=(0.48, 0.24, 0.12), metallic=0.25, roughness=0.82)
+
+# ============================================================ PITCHED ROOF
+# Two 20-degree panels, ridge along Y. The probe verified these transforms.
+roof_left = box(4.75, 7.0, 0.16) | rot(0, -20, 0) | move(-2.2, 0, 4.25)
+  | mat("roof_rust", color=(0.42, 0.22, 0.15), metallic=0.15, roughness=0.85)
+
+roof_right = box(4.75, 7.0, 0.16) | rot(0, 20, 0) | move(2.2, 0, 4.25)
+  | mat("roof_rust", color=(0.42, 0.22, 0.15), metallic=0.15, roughness=0.85)
+
+roof_seams_left = [box(4.50, 0.055, 0.045) | rot(0, -20, 0) | move(-2.2, y, 4.33) for y in (-2.5, 0.0, 2.5)]
+  | mat("roof_dark", color=(0.25, 0.20, 0.16), roughness=0.9)
+
+roof_seams_right = [box(4.50, 0.055, 0.045) | rot(0, 20, 0) | move(2.2, y, 4.33) for y in (-2.5, 0.0, 2.5)]
+  | mat("roof_dark", color=(0.25, 0.20, 0.16), roughness=0.9)
+
+ridge_cap = box(0.32, 7.2, 0.18, at=(0, 0, 5.12))
+  | mat("roof_dark", color=(0.25, 0.20, 0.16), roughness=0.9)
+
+# Triangular gable infill at both ends; front is proud of the wall face.
+gable_front = extrude2d([(-4.2, 3.4), (4.2, 3.4), (0, 5.0)], 0, 0.18)
+  | rot(90, 0, 0) | move(0, -3.2, 0)
+  | mat("stucco", color=(0.72, 0.68, 0.56), roughness=0.92)
+
+gable_back = extrude2d([(-4.2, 3.4), (4.2, 3.4), (0, 5.0)], 0, 0.18)
+  | rot(90, 0, 0) | move(0, 3.38, 0)
+  | mat("stucco", color=(0.72, 0.68, 0.56), roughness=0.92)
+
+gable_trim = tube([(-4.2, -3.42, 3.45), (0, -3.42, 5.02), (4.2, -3.42, 3.45)], r=0.06)
+  | mat("wood", color=(0.32, 0.22, 0.14), roughness=0.9)
+
+# A canvas repair patch and a small solar array break up the roof silhouette.
+roof_tarp = box(1.25, 1.55, 0.06) | rot(0, -20, 0) | move(-2.35, 1.45, 4.36)
+  | mat("canvas", color=(0.62, 0.56, 0.42), roughness=0.92)
+
+tarp_straps = [box(1.30, 0.07, 0.04) | rot(0, -20, 0) | move(-2.35, y, 4.41) for y in (0.95, 1.95)]
+  | mat("wood", color=(0.32, 0.22, 0.14), roughness=0.9)
+
+solar_frame = box(1.78, 1.28, 0.05) | rot(0, -20, 0) | move(-2.2, -1.2, 4.32)
+  | mat("metal_dark", color=(0.20, 0.24, 0.24), metallic=0.3, roughness=0.7)
+
+solar_cells = [box(1.60, 0.32, 0.06) | rot(0, -20, 0) | move(-2.2, y, 4.35) for y in (-1.55, -1.20, -0.85)]
+  | mat("solar", color=(0.08, 0.14, 0.24), metallic=0.5, roughness=0.35)
+
+# ============================================================ FRONT ENTRY
+# Recessed door and its proud frame.
+door_leaf = box(1.18, 0.10, 2.12, at=(-1.5, -2.88, 1.30))
+  | mat("wood_light", color=(0.55, 0.36, 0.20), roughness=0.9)
+
+door_frame = [box(0.14, 0.18, 2.42, at=(-2.23, -3.23, 1.35)), box(0.14, 0.18, 2.42, at=(-0.77, -3.23, 1.35)), box(1.60, 0.18, 0.16, at=(-1.5, -3.23, 2.52))]
+  | mat("teal", color=(0.16, 0.42, 0.40), metallic=0.25, roughness=0.65)
+
+door_panels = [box(0.82, 0.04, 0.62, at=(-1.5, -2.94, 0.90)), box(0.82, 0.04, 0.62, at=(-1.5, -2.94, 1.75))]
+  | mat("wood", color=(0.32, 0.22, 0.14), roughness=0.9)
+
+door_handle = sphere(0.07, segs=8, rings=4, at=(-1.02, -3.00, 1.25))
+  | mat("metal", color=(0.43, 0.47, 0.46), metallic=0.35, roughness=0.65)
+
+door_step = box(1.65, 0.80, 0.16, at=(-1.5, -3.65, 0.17))
+  | mat("concrete", color=(0.52, 0.50, 0.44), roughness=0.95)
+
+# Front window: warm, old glass with a wooden cross frame.
+front_window_glass = box(1.72, 0.08, 1.17, at=(1.5, -2.88, 1.85))
+  | mat("warm_glow", color=(1.0, 0.58, 0.20), emissive=(1.0, 0.45, 0.12), emissive_strength=0.9)
+
+front_window_frame = [box(0.12, 0.16, 1.50, at=(0.48, -3.23, 1.85)), box(0.12, 0.16, 1.50, at=(2.52, -3.23, 1.85)), box(2.16, 0.16, 0.12, at=(1.5, -3.23, 2.58)), box(2.16, 0.16, 0.12, at=(1.5, -3.23, 1.12))]
+  | mat("wood_light", color=(0.55, 0.36, 0.20), roughness=0.9)
+
+front_window_mullions = [box(0.07, 0.08, 1.20, at=(1.5, -3.00, 1.85)), box(1.74, 0.08, 0.07, at=(1.5, -3.00, 1.85))]
+  | mat("wood", color=(0.32, 0.22, 0.14), roughness=0.9)
+
+# ============================================================ LEFT SIDE (-X)
+# One boarded window and one dimly glowing window.
+left_window_glass = [box(0.08, 1.12, 1.12, at=(-3.88, -1.25, 1.90)), box(0.08, 1.12, 1.02, at=(-3.88, 1.25, 1.90))]
+  | mat("glass", color=(0.10, 0.16, 0.18), roughness=0.35, metallic=0.1)
+
+left_window_glow = box(0.08, 1.02, 0.92, at=(-3.94, 1.25, 1.90))
+  | mat("warm_glow", color=(1.0, 0.58, 0.20), emissive=(1.0, 0.45, 0.12), emissive_strength=0.65)
+
+left_window_frames = [box(0.16, 0.12, 1.46, at=(-4.23, -1.94, 1.90)), box(0.16, 0.12, 1.46, at=(-4.23, -0.56, 1.90)), box(0.16, 1.50, 0.12, at=(-4.23, -1.25, 2.58)), box(0.16, 1.50, 0.12, at=(-4.23, -1.25, 1.22)), box(0.16, 0.12, 1.36, at=(-4.23, 0.56, 1.90)), box(0.16, 0.12, 1.36, at=(-4.23, 1.94, 1.90)), box(0.16, 1.50, 0.12, at=(-4.23, 1.25, 2.54)), box(0.16, 1.50, 0.12, at=(-4.23, 1.25, 1.26))]
+  | mat("wood_light", color=(0.55, 0.36, 0.20), roughness=0.9)
+
+left_boards = [box(0.10, 1.45, 0.22, at=(-4.30, -1.25, 1.55)), box(0.10, 1.45, 0.22, at=(-4.30, -1.25, 1.85)), box(0.10, 1.45, 0.22, at=(-4.30, -1.25, 2.15)), box(0.10, 1.50, 0.20) | rot(12, 0, 0) | move(-4.31, -1.25, 2.30)]
+  | mat("wood_light", color=(0.55, 0.36, 0.20), roughness=0.9)
+
+# Utility conduit on the visible side.
+side_conduit = [cyl(0.055, 2.80, segs=8, at=(-4.34, 2.65, 1.55)), box(0.24, 0.18, 0.42, at=(-4.34, 2.65, 1.20)), box(0.30, 0.22, 0.52, at=(-4.34, 2.65, 2.55))]
+  | mat("metal", color=(0.43, 0.47, 0.46), metallic=0.35, roughness=0.65)
+
+# Quiet rear/right details: vents only, no second facade.
+rear_vents = [box(0.65, 0.12, 0.48, at=(2.2, 3.23, 2.65)), box(0.50, 0.12, 0.40, at=(-2.4, 3.23, 2.45))]
+  | mat("metal_dark", color=(0.20, 0.24, 0.24), metallic=0.3, roughness=0.7)
+
+right_vent = box(0.12, 0.70, 0.52, at=(4.23, 0.8, 2.45))
+  | mat("metal_dark", color=(0.20, 0.24, 0.24), metallic=0.3, roughness=0.7)
+
+# ============================================================ PORCH
+porch_deck = box(7.8, 1.55, 0.18, at=(0, -3.90, 0.20))
+  | mat("wood", color=(0.32, 0.22, 0.14), roughness=0.9)
+
+porch_seams = [box(7.70, 0.035, 0.04, at=(0, y, 0.30)) for y in (-4.50, -4.25, -4.00, -3.75, -3.50, -3.25)]
+  | mat("wood_light", color=(0.55, 0.36, 0.20), roughness=0.9)
+
+porch_steps = [box(1.80, 0.45, 0.14, at=(-1.5, -4.75, 0.07)), box(1.60, 0.35, 0.12, at=(-1.5, -5.10, 0.03))]
+  | mat("concrete", color=(0.52, 0.50, 0.44), roughness=0.95)
+
+porch_posts = cyl(0.09, 2.55, segs=10, at=[(-3.55, -4.45, 1.45), (3.55, -4.45, 1.45)])
+  | mat("wood", color=(0.32, 0.22, 0.14), roughness=0.9)
+
+porch_canopy = box(8.0, 1.65, 0.12) | rot(8, 0, 0) | move(0, -3.85, 2.75)
+  | mat("teal", color=(0.16, 0.42, 0.40), metallic=0.25, roughness=0.65)
+
+canopy_valance = box(8.0, 0.08, 0.25) | rot(8, 0, 0) | move(0, -4.68, 2.55)
+  | mat("sign_red", color=(0.62, 0.16, 0.10), roughness=0.75)
+
+canopy_rust = [box(1.10, 0.08, 0.30) | rot(8, 0, 0) | move(-2.4, -4.60, 2.69), box(0.08, 0.85, 0.28) | rot(8, 0, 0) | move(3.95, -3.85, 2.78)]
+  | mat("rust", color=(0.48, 0.24, 0.12), metallic=0.25, roughness=0.82)
+
+# String lights along the exposed canopy edge.
+porch_wire = tube([(-3.6, -4.70, 2.55), (-1.8, -4.70, 2.35), (0.0, -4.70, 2.28), (1.8, -4.70, 2.35), (3.6, -4.70, 2.55)], r=0.025)
+  | mat("metal_dark", color=(0.20, 0.24, 0.24), metallic=0.3, roughness=0.7)
+
+porch_bulbs = sphere(0.06, segs=6, rings=4, at=[(-1.8, -4.70, 2.29), (0.0, -4.70, 2.22), (1.8, -4.70, 2.29)])
+  | mat("warm_glow", color=(1.0, 0.58, 0.20), emissive=(1.0, 0.45, 0.12), emissive_strength=1.2)
+
+# High-contrast gable sign, above the canopy so iso cannot hide it.
+sign_board = box(3.20, 0.12, 0.65, at=(0, -3.43, 4.20))
+  | mat("sign_red", color=(0.62, 0.16, 0.10), roughness=0.75)
+
+sign_border = [box(3.32, 0.08, 0.08, at=(0, -3.50, 4.55)), box(3.32, 0.08, 0.08, at=(0, -3.50, 3.85)), box(0.08, 0.08, 0.72, at=(-1.62, -3.50, 4.20)), box(0.08, 0.08, 0.72, at=(1.62, -3.50, 4.20))]
+  | mat("sign_cream", color=(0.82, 0.76, 0.60), roughness=0.8)
+
+sign_text = text3d("GROW", height=0.32, depth=0.05)
+  | rot(90, 0, 0) | move(0, -3.55, 4.20)
+  | mat("sign_cream", color=(0.82, 0.76, 0.60), roughness=0.8)
+
+# ============================================================ ROOF UTILITIES
+chimney = box(0.55, 0.55, 2.20, at=(2.6, 0.8, 4.60))
+  | mat("stucco_dark", color=(0.48, 0.46, 0.38), roughness=0.95)
+
+chimney_cap = box(0.68, 0.68, 0.14, at=(2.6, 0.8, 5.72))
+  | mat("rust", color=(0.48, 0.24, 0.12), metallic=0.25, roughness=0.82)
+
+antenna_mast = [cyl(0.06, 3.20, segs=8, at=(3.4, 2.4, 5.50)), box(1.20, 0.06, 0.06, at=(3.4, 2.4, 6.35)), box(0.06, 0.90, 0.06, at=(3.4, 2.4, 6.75)), box(0.75, 0.05, 0.05, at=(3.4, 2.4, 5.95))]
+  | mat("metal", color=(0.43, 0.47, 0.46), metallic=0.35, roughness=0.65)
+
+antenna_beacon = sphere(0.075, segs=6, rings=4, at=(3.4, 2.4, 7.15))
+  | mat("beacon", color=(0.9, 0.15, 0.10), emissive=(0.9, 0.10, 0.05), emissive_strength=1.5)
+
+antenna_guys = [tube([(3.4, 2.4, 6.75), (2.3, 3.0, 4.75)], r=0.025), tube([(3.4, 2.4, 6.75), (4.1, 1.4, 4.65)], r=0.025)]
+  | mat("metal_dark", color=(0.20, 0.24, 0.24), metallic=0.3, roughness=0.7)
+
+# ============================================================ FRONT HYDROPONICS
+# Two raised beds flank the path rather than blocking the door.
+front_trays = box(2.40, 0.90, 0.42, at=[(-3.2, -6.0, 0.42), (2.8, -6.0, 0.42)])
+  | mat("teal", color=(0.16, 0.42, 0.40), metallic=0.25, roughness=0.65)
+
+front_soil = box(2.22, 0.74, 0.08, at=[(-3.2, -6.0, 0.65), (2.8, -6.0, 0.65)])
+  | mat("soil", color=(0.20, 0.14, 0.09), roughness=1.0)
+
+front_legs = box(0.10, 0.10, 0.38, at=[(-4.1, -6.3, 0.19), (-2.3, -6.3, 0.19), (-4.1, -5.7, 0.19), (-2.3, -5.7, 0.19), (1.9, -6.3, 0.19), (3.7, -6.3, 0.19), (1.9, -5.7, 0.19), (3.7, -5.7, 0.19)])
+  | mat("metal_dark", color=(0.20, 0.24, 0.24), metallic=0.3, roughness=0.7)
+
+front_grow_posts = box(0.08, 0.08, 1.40, at=[(-4.2, -6.0, 0.85), (-2.2, -6.0, 0.85), (1.8, -6.0, 0.85), (3.8, -6.0, 0.85)])
+  | mat("metal", color=(0.43, 0.47, 0.46), metallic=0.35, roughness=0.65)
+
+front_grow_bars = box(2.30, 0.14, 0.08, at=[(-3.2, -6.0, 1.50), (2.8, -6.0, 1.50)])
+  | mat("grow_glow", color=(0.10, 0.85, 0.62), emissive=(0.05, 0.9, 0.55), emissive_strength=1.4)
+
+front_stems = cyl(0.025, 0.34, segs=6, at=[(-4.1, -6.15, 0.79), (-3.65, -5.85, 0.79), (-3.2, -6.15, 0.79), (-2.75, -5.85, 0.79), (-2.3, -6.15, 0.79), (1.9, -6.15, 0.79), (2.35, -5.85, 0.79), (2.8, -6.15, 0.79), (3.25, -5.85, 0.79), (3.7, -6.15, 0.79)])
+  | mat("leaf", color=(0.25, 0.55, 0.20), roughness=0.9)
+
+front_plants = icosphere(0.22, subdiv=1, at=[(-4.1, -6.15, 0.94), (-3.65, -5.85, 0.94), (-3.2, -6.15, 0.94), (-2.75, -5.85, 0.94), (-2.3, -6.15, 0.94), (1.9, -6.15, 0.94), (2.35, -5.85, 0.94), (2.8, -6.15, 0.94), (3.25, -5.85, 0.94), (3.7, -6.15, 0.94)])
+  | mat("leaf_light", color=(0.42, 0.70, 0.25), roughness=0.9)
+
+front_plants_alt = icosphere(0.16, subdiv=1, at=[(-3.65, -6.15, 1.02), (-2.75, -6.15, 1.02), (2.35, -6.15, 1.02), (3.25, -6.15, 1.02)])
+  | mat("leaf", color=(0.25, 0.55, 0.20), roughness=0.9)
+
+# ============================================================ LEFT HYDROPONICS
+left_trays = box(0.90, 2.20, 0.42, at=[(-5.35, -1.30, 0.42), (-5.35, 1.40, 0.42)])
+  | mat("teal", color=(0.16, 0.42, 0.40), metallic=0.25, roughness=0.65)
+
+left_soil = box(0.74, 2.04, 0.08, at=[(-5.35, -1.30, 0.65), (-5.35, 1.40, 0.65)])
+  | mat("soil", color=(0.20, 0.14, 0.09), roughness=1.0)
+
+left_legs = box(0.10, 0.10, 0.38, at=[(-5.65, -2.20, 0.19), (-5.05, -2.20, 0.19), (-5.65, -0.40, 0.19), (-5.05, -0.40, 0.19), (-5.65, 0.50, 0.19), (-5.05, 0.50, 0.19), (-5.65, 2.30, 0.19), (-5.05, 2.30, 0.19)])
+  | mat("metal_dark", color=(0.20, 0.24, 0.24), metallic=0.3, roughness=0.7)
+
+left_grow_posts = box(0.08, 0.08, 1.40, at=[(-5.35, -2.20, 0.85), (-5.35, -0.40, 0.85), (-5.35, 0.50, 0.85), (-5.35, 2.30, 0.85)])
+  | mat("metal", color=(0.43, 0.47, 0.46), metallic=0.35, roughness=0.65)
+
+left_grow_bars = box(0.14, 2.10, 0.08, at=[(-5.35, -1.30, 1.50), (-5.35, 1.40, 1.50)])
+  | mat("grow_glow", color=(0.10, 0.85, 0.62), emissive=(0.05, 0.9, 0.55), emissive_strength=1.4)
+
+left_stems = cyl(0.025, 0.34, segs=6, at=[(-5.50, -2.05, 0.79), (-5.20, -1.55, 0.79), (-5.50, -1.05, 0.79), (-5.20, -0.55, 0.79), (-5.50, 0.65, 0.79), (-5.20, 1.15, 0.79), (-5.50, 1.65, 0.79), (-5.20, 2.15, 0.79)])
+  | mat("leaf", color=(0.25, 0.55, 0.20), roughness=0.9)
+
+left_plants = icosphere(0.22, subdiv=1, at=[(-5.50, -2.05, 0.94), (-5.20, -1.55, 0.94), (-5.50, -1.05, 0.94), (-5.20, -0.55, 0.94), (-5.50, 0.65, 0.94), (-5.20, 1.15, 0.94), (-5.50, 1.65, 0.94), (-5.20, 2.15, 0.94)])
+  | mat("leaf_light", color=(0.42, 0.70, 0.25), roughness=0.9)
+
+left_plants_alt = icosphere(0.16, subdiv=1, at=[(-5.20, -2.05, 1.02), (-5.50, -1.55, 1.02), (-5.20, -1.05, 1.02), (-5.50, -0.55, 1.02), (-5.20, 0.65, 1.02), (-5.50, 1.15, 1.02), (-5.20, 1.65, 1.02), (-5.50, 2.15, 1.02)])
+  | mat("leaf", color=(0.25, 0.55, 0.20), roughness=0.9)
+
+# ============================================================ NUTRIENT TANK + PIPES
+nutrient_tank = [cyl(0.62, 1.70, segs=14, at=(-6.6, -3.0, 0.85)), cyl(0.68, 0.12, segs=14, at=(-6.6, -3.0, 1.76)), cyl(0.68, 0.12, segs=14, at=(-6.6, -3.0, 0.06))]
+  | mat("teal", color=(0.16, 0.42, 0.40), metallic=0.25, roughness=0.65)
+
+tank_bands = [cyl(0.65, 0.08, segs=14, at=(-6.6, -3.0, 0.45)), cyl(0.65, 0.08, segs=14, at=(-6.6, -3.0, 1.25))]
+  | mat("rust", color=(0.48, 0.24, 0.12), metallic=0.25, roughness=0.82)
+
+tank_gauge = box(0.12, 0.08, 1.10, at=(-6.6, -3.64, 0.90))
+  | mat("grow_glow", color=(0.10, 0.85, 0.62), emissive=(0.05, 0.9, 0.55), emissive_strength=1.1)
+
+tank_pipe = tube([(-6.6, -3.0, 1.65), (-6.6, -2.2, 1.65), (-5.35, -2.2, 1.65), (-5.35, -1.3, 1.65), (-5.35, -1.3, 1.45)], r=0.055)
+  | mat("metal", color=(0.43, 0.47, 0.46), metallic=0.35, roughness=0.65)
+
+front_pipe = tube([(-6.6, -3.6, 0.22), (-6.6, -5.0, 0.22), (2.8, -5.0, 0.22), (2.8, -5.55, 0.22), (2.8, -5.55, 0.55)], r=0.055)
+  | mat("rust", color=(0.48, 0.24, 0.12), metallic=0.25, roughness=0.82)
+
+# ============================================================ YARD STORY
+path_stones = box(0.90, 0.55, 0.12, at=[(-1.5, -5.00, 0.06), (-1.5, -5.70, 0.06), (-1.5, -6.40, 0.06), (-1.5, -7.10, 0.06)])
+  | mat("concrete", color=(0.52, 0.50, 0.44), roughness=0.95)
+
+# Broken front fence, with a central opening for the path.
+fence_posts = cyl(0.065, 1.20, segs=8, at=[(-7.4, -7.65, 0.60), (-5.6, -7.65, 0.60), (-3.8, -7.65, 0.60), (1.0, -7.65, 0.60), (3.8, -7.65, 0.60), (5.6, -7.65, 0.60)])
+  | mat("wood", color=(0.32, 0.22, 0.14), roughness=0.9)
+
+fence_panels = [box(1.80, 0.08, 1.00, at=(-6.5, -7.65, 0.55)), box(1.80, 0.08, 1.00, at=(-4.7, -7.65, 0.55)), box(1.80, 0.08, 1.00, at=(2.4, -7.65, 0.55)), box(1.80, 0.08, 1.00, at=(4.7, -7.65, 0.55))]
+  | mat("wood_light", color=(0.55, 0.36, 0.20), roughness=0.9)
+
+fence_leaning = box(1.80, 0.08, 1.00) | rot(0, 8, 0) | move(-2.9, -7.65, 0.55)
+  | mat("wood_light", color=(0.55, 0.36, 0.20), roughness=0.9)
+
+# A few large reads, not sub-decimeter noise.
+sandbags = [sphere(0.28, segs=7, rings=4) | scale(1.4, 0.85, 0.72) | move(4.6, -4.0, 0.20), sphere(0.28, segs=7, rings=4) | scale(1.4, 0.85, 0.72) | move(5.3, -4.1, 0.20), sphere(0.28, segs=7, rings=4) | scale(1.4, 0.85, 0.72) | move(4.9, -4.0, 0.52), sphere(0.28, segs=7, rings=4) | scale(1.4, 0.85, 0.72) | move(5.6, -4.0, 0.20)]
+  | mat("sandbag", color=(0.58, 0.52, 0.38), roughness=0.97)
+
+yard_barrel = cyl(0.32, 0.90, segs=12, at=(5.0, -5.0, 0.45))
+  | mat("rust", color=(0.48, 0.24, 0.12), metallic=0.25, roughness=0.82)
+
+yard_barrel_cap = cyl(0.34, 0.08, segs=12, at=(5.0, -5.0, 0.93))
+  | mat("metal_dark", color=(0.20, 0.24, 0.24), metallic=0.3, roughness=0.7)
+
+crate = box(0.72, 0.72, 0.72) | rot(0, 0, 12) | move(4.9, -6.2, 0.36)
+  | mat("wood", color=(0.32, 0.22, 0.14), roughness=0.9)
+
+rubble = icosphere(0.16, subdiv=0, at=[(-7.4, -6.8, 0.16), (-6.9, -7.1, 0.14), (6.2, -6.7, 0.16), (6.5, -5.9, 0.14), (-7.5, 2.8, 0.16)])
+  | mat("concrete", color=(0.52, 0.50, 0.44), roughness=0.95)

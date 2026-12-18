@@ -271,6 +271,16 @@
         "addedBy": "auto-sync",
         "addedAt": "2026-12-18T02:08:37.741Z"
       }
+    },
+    "model/farmhouse_sculta": {
+      "kind": "model",
+      "src": "assets/models/farmhouse_sculta.glb",
+      "format": "glb",
+      "hash": null,
+      "provenance": {
+        "addedBy": "auto-sync",
+        "addedAt": "2026-12-18T22:26:44.358Z"
+      }
     }
   }
 }
