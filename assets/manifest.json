@@ -181,6 +181,46 @@
         "addedBy": "auto-sync",
         "addedAt": "2026-12-17T21:38:56.110Z"
       }
+    },
+    "model/wall-seg-a": {
+      "kind": "model",
+      "src": "assets/models/wall-seg-a.glb",
+      "format": "glb",
+      "hash": null,
+      "provenance": {
+        "addedBy": "auto-sync",
+        "addedAt": "2026-12-18T01:38:51.327Z"
+      }
+    },
+    "model/wall-seg-b": {
+      "kind": "model",
+      "src": "assets/models/wall-seg-b.glb",
+      "format": "glb",
+      "hash": null,
+      "provenance": {
+        "addedBy": "auto-sync",
+        "addedAt": "2026-12-18T01:38:51.327Z"
+      }
+    },
+    "model/wall-pier": {
+      "kind": "model",
+      "src": "assets/models/wall-pier.glb",
+      "format": "glb",
+      "hash": null,
+      "provenance": {
+        "addedBy": "auto-sync",
+        "addedAt": "2026-12-18T01:38:51.327Z"
+      }
+    },
+    "model/wall-gate": {
+      "kind": "model",
+      "src": "assets/models/wall-gate.glb",
+      "format": "glb",
+      "hash": null,
+      "provenance": {
+        "addedBy": "auto-sync",
+        "addedAt": "2026-12-18T01:38:51.327Z"
+      }
     }
   }
 }
