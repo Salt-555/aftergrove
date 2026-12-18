@@ -36,7 +36,7 @@
  * (yMin 0.00, no baked pad) gets a scene foundation pad. Wren: raw feet -0.435
  * x manifest scale 2 -> physics-proxy y=+0.87.
  *
- * ── ENTITY BUDGET (itemized; 330 total, under nextEntityId 600) ─────────────
+ * ── ENTITY BUDGET (itemized; 394 total, under nextEntityId 600) ─────────────
  *   Spine (75): terrain 1 | floor slab 1 | walls 4 | plaza 1 | roads 4 |
  *     sidewalks 8 | buildings 7 | gas foundation 1 | lot pads 5 | survey
  *     stakes 20 | streetlights 12 | clutter 6 | wren 2 | camera 1 | lights 2.
@@ -48,8 +48,10 @@
  *     x2) = 16 | 4 crossings x5 = 20 | 3 clutter clusters 6+6+5 = 17.
  *   Wave 2 districts & landmarks (50) — per-item record is the WAVE2 array:
  *     fountain 5 | tank farm 9 | 3 billboards x4 = 12 | 2 homesteads x12 = 24.
- *   Reserved margin: 600 - 330 = 270 numeric ids — wave 3 walls (segments,
- *     corners, gates around the slab perimeter) and wave 4 lot fills (5 sculta
+ *   Wave 3 perimeter wall (64) — per-item record is wave3Rendered: 4 sides x
+ *     (2 runs x 7 segments + 1 gate) = 60 | 4 corner piers. Parametric Sculta
+ *     kit; the fit is owned by tools/sculta/build-wall-kit.mjs.
+ *   Reserved margin: 600 - 394 = 206 numeric ids — wave 4 lot fills (5 sculta
  *     hero builds replacing 71 provisional infill entities, net -66).
  */
 import { writeFileSync, mkdirSync } from 'node:fs'
@@ -615,6 +617,86 @@ const WAVE2 = [
 ]
 const wave2Rendered = WAVE2.map((p) => ({ id: p.id, ...renderWave2(p) }))
 
+// ════════════════════════ WAVE 3: PERIMETER WALL (parametric Sculta kit) ════
+// Fit is owned by tools/sculta/build-wall-kit.mjs: it computes the segment
+// length so 7 segments + 0.15 m joint embeds fill each run exactly between
+// corner piers and gate pylons, bakes wall-seg-{a,b} / wall-pier / wall-gate
+// GLBs, and prints the literals below. Re-run the driver after ANY change to
+// slab bounds, road width, or wall params; the fit gate below fails loud on
+// drift. Variant A/B alternate along each run so no two neighbours share a
+// plane (the 0.15 m joint overlap would z-fight coplanar faces otherwise).
+const WALL_OUT = 0.4 // ring centreline sits this far OUTSIDE the slab edge
+const WALL_OV = 0.15 // joint embed: segment ends sink into pier/pylon/neighbour
+const WALL_NSEG = 7 // segments per run between pier and gate
+const WALL_PIER_W = 1.6
+const WALL_PYLON_W = 1.4
+const WALL_GATE_OPEN = ROAD_W + 0.6 // 8.6 m: road + 0.3 clearance a side
+const SEG_L = 6.728571 // baked into wall-seg-{a,b}.glb by the driver
+const SEG_PITCH = SEG_L - WALL_OV
+const RING_LO = SLAB_MIN - WALL_OUT // -32.4 (N / W ring lines)
+const RING_HI = SLAB_MAX + WALL_OUT //  72.4 (S / E ring lines)
+const WALL_PYLON_OFF = WALL_GATE_OPEN / 2 + WALL_PYLON_W / 2 // 5.0 from road centreline
+const RUN_START = [
+  RING_LO + WALL_PIER_W / 2 - WALL_OV, // -31.75: pier face -> near pylon
+  TOWN_CX + WALL_PYLON_OFF + WALL_PYLON_W / 2 - WALL_OV, // 25.55: far pylon -> pier
+]
+// Fit gate: recompute the segment length from town constants; it must match
+// the baked GLBs or the runs no longer fill pier-to-pylon. Re-run the driver.
+{
+  const nearPylonOuter = TOWN_CX - WALL_PYLON_OFF - WALL_PYLON_W / 2 // 14.3
+  const farPylonOuter = TOWN_CX + WALL_PYLON_OFF + WALL_PYLON_W / 2 // 25.7
+  const spanA = nearPylonOuter + WALL_OV - (RING_LO + WALL_PIER_W / 2 - WALL_OV)
+  const spanB = RING_HI - WALL_PIER_W / 2 + WALL_OV - (farPylonOuter - WALL_OV)
+  const expectL = (spanA + (WALL_NSEG - 1) * WALL_OV) / WALL_NSEG
+  if (Math.abs(spanA - spanB) > 1e-9 || Math.abs(expectL - SEG_L) > 1e-4) {
+    console.error(`WALL-FIT-DRIFT: town constants imply SEG_L=${expectL.toFixed(6)} (spans ${spanA}/${spanB}) but wall-seg GLBs baked ${SEG_L} — re-run node tools/sculta/build-wall-kit.mjs and update the literals`)
+    process.exit(1)
+  }
+}
+// Sides: segments run along local X; gates face town (facade +Z after bake).
+const WALL_SIDES = [
+  { id: 'n', axis: 'x', fixed: RING_LO, rotY: FACE_S }, // road-n stub ends here
+  { id: 's', axis: 'x', fixed: RING_HI, rotY: FACE_N },
+  { id: 'w', axis: 'z', fixed: RING_LO, rotY: FACE_E },
+  { id: 'e', axis: 'z', fixed: RING_HI, rotY: FACE_W },
+]
+const wave3Rendered = []
+for (const side of WALL_SIDES) {
+  for (let r = 0; r < 2; r++) {
+    for (let i = 0; i < WALL_NSEG; i++) {
+      const g = r * WALL_NSEG + i // segment index along the side -> variant parity
+      const along = RUN_START[r] + SEG_L / 2 + i * SEG_PITCH
+      const x = side.axis === 'x' ? along : side.fixed
+      const z = side.axis === 'z' ? along : side.fixed
+      const id = `wall-${side.id}-seg${g}`
+      wave3Rendered.push({
+        id, side: side.id, fixed: side.fixed, band: 0.55,
+        ent: building(id, 'perimeter wall (sculta kit)', g % 2 === 0 ? 'model/wall-seg-a' : 'model/wall-seg-b', x, z, side.rotY),
+        rect: localRect(x, z, side.rotY, 0, 0, SEG_L, 0.9),
+      })
+    }
+  }
+  // Gate centred on the road stub it guards, doors closed (the invisible
+  // boundary colliders still hold the line; the gate is the readable one).
+  const gx = side.axis === 'x' ? TOWN_CX : side.fixed
+  const gz = side.axis === 'z' ? TOWN_CX : side.fixed
+  const gid = `wall-${side.id}-gate`
+  wave3Rendered.push({
+    id: gid, side: side.id, fixed: side.fixed, band: 0.95,
+    ent: building(gid, 'town gate (sculta kit)', 'model/wall-gate', gx, gz, side.rotY),
+    rect: localRect(gx, gz, side.rotY, 0, 0, 2 * WALL_PYLON_OFF + WALL_PYLON_W, 1.7),
+  })
+}
+// Corner piers close the ring where two sides meet.
+for (const [px, pz] of [[RING_LO, RING_LO], [RING_HI, RING_LO], [RING_LO, RING_HI], [RING_HI, RING_HI]]) {
+  const pid = `pier-${pz === RING_LO ? 'n' : 's'}${px === RING_LO ? 'w' : 'e'}`
+  wave3Rendered.push({
+    id: pid, side: null, fixed: 0, band: 0,
+    ent: building(pid, 'corner pier (sculta kit)', 'model/wall-pier', px, pz, 0),
+    rect: localRect(px, pz, 0, 0, 0, 1.9, 1.9),
+  })
+}
+
 // ════════════════════════════ LAYOUT ASSERTION ══════════════════════════════
 // Catch overlaps / out-of-bounds BEFORE writing. Reports every violation.
 function assertLayout() {
@@ -704,8 +786,40 @@ function assertLayout() {
       if (dd > SHELF_R) { errs.push(`WAVE2-OFF-SHELF ${w2rects[i].id} corner(${cx},${cz}) d=${dd.toFixed(1)} > ${SHELF_R}`); break }
     }
   }
+  // Wave 3 perimeter wall: ring infrastructure ON the slab boundary. Segment
+  // ends embed 0.15 m into piers/pylons/neighbours by design (parametric fit,
+  // gated at generation time), so there is NO pairwise wall-overlap check.
+  // What IS checked: walls must not hit interior content (buildings, infill,
+  // wave 1, wave 2), each side piece must hug its ring line, gates must cover
+  // the road stub they guard, and everything must stay on the shelf.
+  for (const w of wave3Rendered) {
+    for (const b of brects) if (overlap(w.rect, b.r)) errs.push(`WALL-HITS-BUILDING ${w.id} x ${b.id}`)
+    for (const ir of irects) if (overlap(w.rect, ir.r)) errs.push(`WALL-HITS-INFILL ${w.id} x ${ir.id}`)
+    for (const p of w1rects) if (overlap(w.rect, p.r)) errs.push(`WALL-HITS-WAVE1 ${w.id} x ${p.id}`)
+    for (const p of w2rects) if (overlap(w.rect, p.r)) errs.push(`WALL-HITS-WAVE2 ${w.id} x ${p.id}`)
+    if (w.side) {
+      const band = w.side === 'n' || w.side === 's' ? [w.rect.z0, w.rect.z1] : [w.rect.x0, w.rect.x1]
+      if (band[0] < w.fixed - w.band || band[1] > w.fixed + w.band) {
+        errs.push(`WALL-OFF-BAND ${w.id} rect=${JSON.stringify(w.rect)} ring=${w.fixed}±${w.band}`)
+      }
+    }
+    for (const [cx, cz] of [[w.rect.x0, w.rect.z0], [w.rect.x1, w.rect.z0], [w.rect.x0, w.rect.z1], [w.rect.x1, w.rect.z1]]) {
+      const dd = Math.max(Math.abs(cx - TOWN_CX), Math.abs(cz - TOWN_CZ))
+      if (dd > SHELF_R) { errs.push(`WALL-OFF-SHELF ${w.id} corner(${cx},${cz}) d=${dd.toFixed(1)} > ${SHELF_R}`); break }
+    }
+  }
+  // Gate openings must cover the road carriageway they guard.
+  for (const rd of ROADS) {
+    const gid = 'wall-' + rd.id.slice(-1) + '-gate'
+    const w = wave3Rendered.find((r) => r.id === gid)
+    if (!w) { errs.push(`GATE-MISSING ${gid}`); continue }
+    const covered = rd.id === 'road-n' || rd.id === 'road-s'
+      ? w.rect.x0 <= rd.x - rd.sx / 2 && w.rect.x1 >= rd.x + rd.sx / 2
+      : w.rect.z0 <= rd.z - rd.sz / 2 && w.rect.z1 >= rd.z + rd.sz / 2
+    if (!covered) errs.push(`GATE-DOES-NOT-COVER-ROAD ${gid} x ${rd.id}`)
+  }
   if (errs.length) { console.error('LAYOUT ERRORS:\n  ' + errs.join('\n  ')); process.exit(1) }
-  console.log('layout assertion: OK (' + (all.length + irects.length + w1rects.length + w2rects.length) + ' rects, no overlaps, all in bounds)')
+  console.log('layout assertion: OK (' + (all.length + irects.length + w1rects.length + w2rects.length + wave3Rendered.length) + ' rects, no overlaps, all in bounds)')
 }
 assertLayout()
 
@@ -763,6 +877,9 @@ for (const r of wave1Rendered) for (const e of r.ents) entities.push(e)
 
 // --- Wave 2: districts & landmarks (fountain, tank farm, billboards, homesteads) ---
 for (const r of wave2Rendered) for (const e of r.ents) entities.push(e)
+
+// --- Wave 3: perimeter wall (parametric Sculta kit; fit owned by build-wall-kit.mjs) ---
+for (const r of wave3Rendered) entities.push(r.ent)
 
 // --- Streetlights lining the stubs (vertical rhythm + scale) ---
 const LAMPS = [

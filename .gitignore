@@ -43,3 +43,5 @@ dist/
 # OS
 .DS_Store
 Thumbs.db
+# Wall kit generated sources (regenerable from the tracked driver)
+tools/sculta/wall_kit/

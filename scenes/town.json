@@ -18553,6 +18553,1670 @@
    }
   },
   {
+   "id": "wall-n-seg0",
+   "name": "perimeter wall (sculta kit)",
+   "components": {
+    "transform": {
+     "x": -28.385714499999995,
+     "y": 0,
+     "z": -32.4,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "rot": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+     }
+    },
+    "render": {
+     "modelName": "model/wall-seg-a",
+     "castShadow": true,
+     "receiveShadow": true
+    }
+   }
+  },
+  {
+   "id": "wall-n-seg1",
+   "name": "perimeter wall (sculta kit)",
+   "components": {
+    "transform": {
+     "x": -21.807143499999995,
+     "y": 0,
+     "z": -32.4,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "rot": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+     }
+    },
+    "render": {
+     "modelName": "model/wall-seg-b",
+     "castShadow": true,
+     "receiveShadow": true
+    }
+   }
+  },
+  {
+   "id": "wall-n-seg2",
+   "name": "perimeter wall (sculta kit)",
+   "components": {
+    "transform": {
+     "x": -15.228572499999997,
+     "y": 0,
+     "z": -32.4,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "rot": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+     }
+    },
+    "render": {
+     "modelName": "model/wall-seg-a",
+     "castShadow": true,
+     "receiveShadow": true
+    }
+   }
+  },
+  {
+   "id": "wall-n-seg3",
+   "name": "perimeter wall (sculta kit)",
+   "components": {
+    "transform": {
+     "x": -8.650001499999998,
+     "y": 0,
+     "z": -32.4,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "rot": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+     }
+    },
+    "render": {
+     "modelName": "model/wall-seg-b",
+     "castShadow": true,
+     "receiveShadow": true
+    }
+   }
+  },
+  {
+   "id": "wall-n-seg4",
+   "name": "perimeter wall (sculta kit)",
+   "components": {
+    "transform": {
+     "x": -2.071430499999998,
+     "y": 0,
+     "z": -32.4,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "rot": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+     }
+    },
+    "render": {
+     "modelName": "model/wall-seg-a",
+     "castShadow": true,
+     "receiveShadow": true
+    }
+   }
+  },
+  {
+   "id": "wall-n-seg5",
+   "name": "perimeter wall (sculta kit)",
+   "components": {
+    "transform": {
+     "x": 4.507140500000002,
+     "y": 0,
+     "z": -32.4,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "rot": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+     }
+    },
+    "render": {
+     "modelName": "model/wall-seg-b",
+     "castShadow": true,
+     "receiveShadow": true
+    }
+   }
+  },
+  {
+   "id": "wall-n-seg6",
+   "name": "perimeter wall (sculta kit)",
+   "components": {
+    "transform": {
+     "x": 11.085711499999999,
+     "y": 0,
+     "z": -32.4,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "rot": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+     }
+    },
+    "render": {
+     "modelName": "model/wall-seg-a",
+     "castShadow": true,
+     "receiveShadow": true
+    }
+   }
+  },
+  {
+   "id": "wall-n-seg7",
+   "name": "perimeter wall (sculta kit)",
+   "components": {
+    "transform": {
+     "x": 28.914285500000002,
+     "y": 0,
+     "z": -32.4,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "rot": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+     }
+    },
+    "render": {
+     "modelName": "model/wall-seg-b",
+     "castShadow": true,
+     "receiveShadow": true
+    }
+   }
+  },
+  {
+   "id": "wall-n-seg8",
+   "name": "perimeter wall (sculta kit)",
+   "components": {
+    "transform": {
+     "x": 35.4928565,
+     "y": 0,
+     "z": -32.4,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "rot": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+     }
+    },
+    "render": {
+     "modelName": "model/wall-seg-a",
+     "castShadow": true,
+     "receiveShadow": true
+    }
+   }
+  },
+  {
+   "id": "wall-n-seg9",
+   "name": "perimeter wall (sculta kit)",
+   "components": {
+    "transform": {
+     "x": 42.0714275,
+     "y": 0,
+     "z": -32.4,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "rot": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+     }
+    },
+    "render": {
+     "modelName": "model/wall-seg-b",
+     "castShadow": true,
+     "receiveShadow": true
+    }
+   }
+  },
+  {
+   "id": "wall-n-seg10",
+   "name": "perimeter wall (sculta kit)",
+   "components": {
+    "transform": {
+     "x": 48.649998499999995,
+     "y": 0,
+     "z": -32.4,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "rot": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+     }
+    },
+    "render": {
+     "modelName": "model/wall-seg-a",
+     "castShadow": true,
+     "receiveShadow": true
+    }
+   }
+  },
+  {
+   "id": "wall-n-seg11",
+   "name": "perimeter wall (sculta kit)",
+   "components": {
+    "transform": {
+     "x": 55.2285695,
+     "y": 0,
+     "z": -32.4,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "rot": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+     }
+    },
+    "render": {
+     "modelName": "model/wall-seg-b",
+     "castShadow": true,
+     "receiveShadow": true
+    }
+   }
+  },
+  {
+   "id": "wall-n-seg12",
+   "name": "perimeter wall (sculta kit)",
+   "components": {
+    "transform": {
+     "x": 61.8071405,
+     "y": 0,
+     "z": -32.4,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "rot": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+     }
+    },
+    "render": {
+     "modelName": "model/wall-seg-a",
+     "castShadow": true,
+     "receiveShadow": true
+    }
+   }
+  },
+  {
+   "id": "wall-n-seg13",
+   "name": "perimeter wall (sculta kit)",
+   "components": {
+    "transform": {
+     "x": 68.3857115,
+     "y": 0,
+     "z": -32.4,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "rot": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+     }
+    },
+    "render": {
+     "modelName": "model/wall-seg-b",
+     "castShadow": true,
+     "receiveShadow": true
+    }
+   }
+  },
+  {
+   "id": "wall-n-gate",
+   "name": "town gate (sculta kit)",
+   "components": {
+    "transform": {
+     "x": 20,
+     "y": 0,
+     "z": -32.4,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "rot": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+     }
+    },
+    "render": {
+     "modelName": "model/wall-gate",
+     "castShadow": true,
+     "receiveShadow": true
+    }
+   }
+  },
+  {
+   "id": "wall-s-seg0",
+   "name": "perimeter wall (sculta kit)",
+   "components": {
+    "transform": {
+     "x": -28.385714499999995,
+     "y": 0,
+     "z": 72.4,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "rot": {
+      "x": 0,
+      "y": 3.141592653589793,
+      "z": 0
+     }
+    },
+    "render": {
+     "modelName": "model/wall-seg-a",
+     "castShadow": true,
+     "receiveShadow": true
+    }
+   }
+  },
+  {
+   "id": "wall-s-seg1",
+   "name": "perimeter wall (sculta kit)",
+   "components": {
+    "transform": {
+     "x": -21.807143499999995,
+     "y": 0,
+     "z": 72.4,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "rot": {
+      "x": 0,
+      "y": 3.141592653589793,
+      "z": 0
+     }
+    },
+    "render": {
+     "modelName": "model/wall-seg-b",
+     "castShadow": true,
+     "receiveShadow": true
+    }
+   }
+  },
+  {
+   "id": "wall-s-seg2",
+   "name": "perimeter wall (sculta kit)",
+   "components": {
+    "transform": {
+     "x": -15.228572499999997,
+     "y": 0,
+     "z": 72.4,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "rot": {
+      "x": 0,
+      "y": 3.141592653589793,
+      "z": 0
+     }
+    },
+    "render": {
+     "modelName": "model/wall-seg-a",
+     "castShadow": true,
+     "receiveShadow": true
+    }
+   }
+  },
+  {
+   "id": "wall-s-seg3",
+   "name": "perimeter wall (sculta kit)",
+   "components": {
+    "transform": {
+     "x": -8.650001499999998,
+     "y": 0,
+     "z": 72.4,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "rot": {
+      "x": 0,
+      "y": 3.141592653589793,
+      "z": 0
+     }
+    },
+    "render": {
+     "modelName": "model/wall-seg-b",
+     "castShadow": true,
+     "receiveShadow": true
+    }
+   }
+  },
+  {
+   "id": "wall-s-seg4",
+   "name": "perimeter wall (sculta kit)",
+   "components": {
+    "transform": {
+     "x": -2.071430499999998,
+     "y": 0,
+     "z": 72.4,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "rot": {
+      "x": 0,
+      "y": 3.141592653589793,
+      "z": 0
+     }
+    },
+    "render": {
+     "modelName": "model/wall-seg-a",
+     "castShadow": true,
+     "receiveShadow": true
+    }
+   }
+  },
+  {
+   "id": "wall-s-seg5",
+   "name": "perimeter wall (sculta kit)",
+   "components": {
+    "transform": {
+     "x": 4.507140500000002,
+     "y": 0,
+     "z": 72.4,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "rot": {
+      "x": 0,
+      "y": 3.141592653589793,
+      "z": 0
+     }
+    },
+    "render": {
+     "modelName": "model/wall-seg-b",
+     "castShadow": true,
+     "receiveShadow": true
+    }
+   }
+  },
+  {
+   "id": "wall-s-seg6",
+   "name": "perimeter wall (sculta kit)",
+   "components": {
+    "transform": {
+     "x": 11.085711499999999,
+     "y": 0,
+     "z": 72.4,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "rot": {
+      "x": 0,
+      "y": 3.141592653589793,
+      "z": 0
+     }
+    },
+    "render": {
+     "modelName": "model/wall-seg-a",
+     "castShadow": true,
+     "receiveShadow": true
+    }
+   }
+  },
+  {
+   "id": "wall-s-seg7",
+   "name": "perimeter wall (sculta kit)",
+   "components": {
+    "transform": {
+     "x": 28.914285500000002,
+     "y": 0,
+     "z": 72.4,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "rot": {
+      "x": 0,
+      "y": 3.141592653589793,
+      "z": 0
+     }
+    },
+    "render": {
+     "modelName": "model/wall-seg-b",
+     "castShadow": true,
+     "receiveShadow": true
+    }
+   }
+  },
+  {
+   "id": "wall-s-seg8",
+   "name": "perimeter wall (sculta kit)",
+   "components": {
+    "transform": {
+     "x": 35.4928565,
+     "y": 0,
+     "z": 72.4,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "rot": {
+      "x": 0,
+      "y": 3.141592653589793,
+      "z": 0
+     }
+    },
+    "render": {
+     "modelName": "model/wall-seg-a",
+     "castShadow": true,
+     "receiveShadow": true
+    }
+   }
+  },
+  {
+   "id": "wall-s-seg9",
+   "name": "perimeter wall (sculta kit)",
+   "components": {
+    "transform": {
+     "x": 42.0714275,
+     "y": 0,
+     "z": 72.4,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "rot": {
+      "x": 0,
+      "y": 3.141592653589793,
+      "z": 0
+     }
+    },
+    "render": {
+     "modelName": "model/wall-seg-b",
+     "castShadow": true,
+     "receiveShadow": true
+    }
+   }
+  },
+  {
+   "id": "wall-s-seg10",
+   "name": "perimeter wall (sculta kit)",
+   "components": {
+    "transform": {
+     "x": 48.649998499999995,
+     "y": 0,
+     "z": 72.4,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "rot": {
+      "x": 0,
+      "y": 3.141592653589793,
+      "z": 0
+     }
+    },
+    "render": {
+     "modelName": "model/wall-seg-a",
+     "castShadow": true,
+     "receiveShadow": true
+    }
+   }
+  },
+  {
+   "id": "wall-s-seg11",
+   "name": "perimeter wall (sculta kit)",
+   "components": {
+    "transform": {
+     "x": 55.2285695,
+     "y": 0,
+     "z": 72.4,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "rot": {
+      "x": 0,
+      "y": 3.141592653589793,
+      "z": 0
+     }
+    },
+    "render": {
+     "modelName": "model/wall-seg-b",
+     "castShadow": true,
+     "receiveShadow": true
+    }
+   }
+  },
+  {
+   "id": "wall-s-seg12",
+   "name": "perimeter wall (sculta kit)",
+   "components": {
+    "transform": {
+     "x": 61.8071405,
+     "y": 0,
+     "z": 72.4,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "rot": {
+      "x": 0,
+      "y": 3.141592653589793,
+      "z": 0
+     }
+    },
+    "render": {
+     "modelName": "model/wall-seg-a",
+     "castShadow": true,
+     "receiveShadow": true
+    }
+   }
+  },
+  {
+   "id": "wall-s-seg13",
+   "name": "perimeter wall (sculta kit)",
+   "components": {
+    "transform": {
+     "x": 68.3857115,
+     "y": 0,
+     "z": 72.4,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "rot": {
+      "x": 0,
+      "y": 3.141592653589793,
+      "z": 0
+     }
+    },
+    "render": {
+     "modelName": "model/wall-seg-b",
+     "castShadow": true,
+     "receiveShadow": true
+    }
+   }
+  },
+  {
+   "id": "wall-s-gate",
+   "name": "town gate (sculta kit)",
+   "components": {
+    "transform": {
+     "x": 20,
+     "y": 0,
+     "z": 72.4,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "rot": {
+      "x": 0,
+      "y": 3.141592653589793,
+      "z": 0
+     }
+    },
+    "render": {
+     "modelName": "model/wall-gate",
+     "castShadow": true,
+     "receiveShadow": true
+    }
+   }
+  },
+  {
+   "id": "wall-w-seg0",
+   "name": "perimeter wall (sculta kit)",
+   "components": {
+    "transform": {
+     "x": -32.4,
+     "y": 0,
+     "z": -28.385714499999995,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "rot": {
+      "x": 0,
+      "y": 1.5707963267948966,
+      "z": 0
+     }
+    },
+    "render": {
+     "modelName": "model/wall-seg-a",
+     "castShadow": true,
+     "receiveShadow": true
+    }
+   }
+  },
+  {
+   "id": "wall-w-seg1",
+   "name": "perimeter wall (sculta kit)",
+   "components": {
+    "transform": {
+     "x": -32.4,
+     "y": 0,
+     "z": -21.807143499999995,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "rot": {
+      "x": 0,
+      "y": 1.5707963267948966,
+      "z": 0
+     }
+    },
+    "render": {
+     "modelName": "model/wall-seg-b",
+     "castShadow": true,
+     "receiveShadow": true
+    }
+   }
+  },
+  {
+   "id": "wall-w-seg2",
+   "name": "perimeter wall (sculta kit)",
+   "components": {
+    "transform": {
+     "x": -32.4,
+     "y": 0,
+     "z": -15.228572499999997,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "rot": {
+      "x": 0,
+      "y": 1.5707963267948966,
+      "z": 0
+     }
+    },
+    "render": {
+     "modelName": "model/wall-seg-a",
+     "castShadow": true,
+     "receiveShadow": true
+    }
+   }
+  },
+  {
+   "id": "wall-w-seg3",
+   "name": "perimeter wall (sculta kit)",
+   "components": {
+    "transform": {
+     "x": -32.4,
+     "y": 0,
+     "z": -8.650001499999998,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "rot": {
+      "x": 0,
+      "y": 1.5707963267948966,
+      "z": 0
+     }
+    },
+    "render": {
+     "modelName": "model/wall-seg-b",
+     "castShadow": true,
+     "receiveShadow": true
+    }
+   }
+  },
+  {
+   "id": "wall-w-seg4",
+   "name": "perimeter wall (sculta kit)",
+   "components": {
+    "transform": {
+     "x": -32.4,
+     "y": 0,
+     "z": -2.071430499999998,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "rot": {
+      "x": 0,
+      "y": 1.5707963267948966,
+      "z": 0
+     }
+    },
+    "render": {
+     "modelName": "model/wall-seg-a",
+     "castShadow": true,
+     "receiveShadow": true
+    }
+   }
+  },
+  {
+   "id": "wall-w-seg5",
+   "name": "perimeter wall (sculta kit)",
+   "components": {
+    "transform": {
+     "x": -32.4,
+     "y": 0,
+     "z": 4.507140500000002,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "rot": {
+      "x": 0,
+      "y": 1.5707963267948966,
+      "z": 0
+     }
+    },
+    "render": {
+     "modelName": "model/wall-seg-b",
+     "castShadow": true,
+     "receiveShadow": true
+    }
+   }
+  },
+  {
+   "id": "wall-w-seg6",
+   "name": "perimeter wall (sculta kit)",
+   "components": {
+    "transform": {
+     "x": -32.4,
+     "y": 0,
+     "z": 11.085711499999999,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "rot": {
+      "x": 0,
+      "y": 1.5707963267948966,
+      "z": 0
+     }
+    },
+    "render": {
+     "modelName": "model/wall-seg-a",
+     "castShadow": true,
+     "receiveShadow": true
+    }
+   }
+  },
+  {
+   "id": "wall-w-seg7",
+   "name": "perimeter wall (sculta kit)",
+   "components": {
+    "transform": {
+     "x": -32.4,
+     "y": 0,
+     "z": 28.914285500000002,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "rot": {
+      "x": 0,
+      "y": 1.5707963267948966,
+      "z": 0
+     }
+    },
+    "render": {
+     "modelName": "model/wall-seg-b",
+     "castShadow": true,
+     "receiveShadow": true
+    }
+   }
+  },
+  {
+   "id": "wall-w-seg8",
+   "name": "perimeter wall (sculta kit)",
+   "components": {
+    "transform": {
+     "x": -32.4,
+     "y": 0,
+     "z": 35.4928565,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "rot": {
+      "x": 0,
+      "y": 1.5707963267948966,
+      "z": 0
+     }
+    },
+    "render": {
+     "modelName": "model/wall-seg-a",
+     "castShadow": true,
+     "receiveShadow": true
+    }
+   }
+  },
+  {
+   "id": "wall-w-seg9",
+   "name": "perimeter wall (sculta kit)",
+   "components": {
+    "transform": {
+     "x": -32.4,
+     "y": 0,
+     "z": 42.0714275,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "rot": {
+      "x": 0,
+      "y": 1.5707963267948966,
+      "z": 0
+     }
+    },
+    "render": {
+     "modelName": "model/wall-seg-b",
+     "castShadow": true,
+     "receiveShadow": true
+    }
+   }
+  },
+  {
+   "id": "wall-w-seg10",
+   "name": "perimeter wall (sculta kit)",
+   "components": {
+    "transform": {
+     "x": -32.4,
+     "y": 0,
+     "z": 48.649998499999995,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "rot": {
+      "x": 0,
+      "y": 1.5707963267948966,
+      "z": 0
+     }
+    },
+    "render": {
+     "modelName": "model/wall-seg-a",
+     "castShadow": true,
+     "receiveShadow": true
+    }
+   }
+  },
+  {
+   "id": "wall-w-seg11",
+   "name": "perimeter wall (sculta kit)",
+   "components": {
+    "transform": {
+     "x": -32.4,
+     "y": 0,
+     "z": 55.2285695,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "rot": {
+      "x": 0,
+      "y": 1.5707963267948966,
+      "z": 0
+     }
+    },
+    "render": {
+     "modelName": "model/wall-seg-b",
+     "castShadow": true,
+     "receiveShadow": true
+    }
+   }
+  },
+  {
+   "id": "wall-w-seg12",
+   "name": "perimeter wall (sculta kit)",
+   "components": {
+    "transform": {
+     "x": -32.4,
+     "y": 0,
+     "z": 61.8071405,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "rot": {
+      "x": 0,
+      "y": 1.5707963267948966,
+      "z": 0
+     }
+    },
+    "render": {
+     "modelName": "model/wall-seg-a",
+     "castShadow": true,
+     "receiveShadow": true
+    }
+   }
+  },
+  {
+   "id": "wall-w-seg13",
+   "name": "perimeter wall (sculta kit)",
+   "components": {
+    "transform": {
+     "x": -32.4,
+     "y": 0,
+     "z": 68.3857115,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "rot": {
+      "x": 0,
+      "y": 1.5707963267948966,
+      "z": 0
+     }
+    },
+    "render": {
+     "modelName": "model/wall-seg-b",
+     "castShadow": true,
+     "receiveShadow": true
+    }
+   }
+  },
+  {
+   "id": "wall-w-gate",
+   "name": "town gate (sculta kit)",
+   "components": {
+    "transform": {
+     "x": -32.4,
+     "y": 0,
+     "z": 20,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "rot": {
+      "x": 0,
+      "y": 1.5707963267948966,
+      "z": 0
+     }
+    },
+    "render": {
+     "modelName": "model/wall-gate",
+     "castShadow": true,
+     "receiveShadow": true
+    }
+   }
+  },
+  {
+   "id": "wall-e-seg0",
+   "name": "perimeter wall (sculta kit)",
+   "components": {
+    "transform": {
+     "x": 72.4,
+     "y": 0,
+     "z": -28.385714499999995,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "rot": {
+      "x": 0,
+      "y": -1.5707963267948966,
+      "z": 0
+     }
+    },
+    "render": {
+     "modelName": "model/wall-seg-a",
+     "castShadow": true,
+     "receiveShadow": true
+    }
+   }
+  },
+  {
+   "id": "wall-e-seg1",
+   "name": "perimeter wall (sculta kit)",
+   "components": {
+    "transform": {
+     "x": 72.4,
+     "y": 0,
+     "z": -21.807143499999995,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "rot": {
+      "x": 0,
+      "y": -1.5707963267948966,
+      "z": 0
+     }
+    },
+    "render": {
+     "modelName": "model/wall-seg-b",
+     "castShadow": true,
+     "receiveShadow": true
+    }
+   }
+  },
+  {
+   "id": "wall-e-seg2",
+   "name": "perimeter wall (sculta kit)",
+   "components": {
+    "transform": {
+     "x": 72.4,
+     "y": 0,
+     "z": -15.228572499999997,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "rot": {
+      "x": 0,
+      "y": -1.5707963267948966,
+      "z": 0
+     }
+    },
+    "render": {
+     "modelName": "model/wall-seg-a",
+     "castShadow": true,
+     "receiveShadow": true
+    }
+   }
+  },
+  {
+   "id": "wall-e-seg3",
+   "name": "perimeter wall (sculta kit)",
+   "components": {
+    "transform": {
+     "x": 72.4,
+     "y": 0,
+     "z": -8.650001499999998,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "rot": {
+      "x": 0,
+      "y": -1.5707963267948966,
+      "z": 0
+     }
+    },
+    "render": {
+     "modelName": "model/wall-seg-b",
+     "castShadow": true,
+     "receiveShadow": true
+    }
+   }
+  },
+  {
+   "id": "wall-e-seg4",
+   "name": "perimeter wall (sculta kit)",
+   "components": {
+    "transform": {
+     "x": 72.4,
+     "y": 0,
+     "z": -2.071430499999998,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "rot": {
+      "x": 0,
+      "y": -1.5707963267948966,
+      "z": 0
+     }
+    },
+    "render": {
+     "modelName": "model/wall-seg-a",
+     "castShadow": true,
+     "receiveShadow": true
+    }
+   }
+  },
+  {
+   "id": "wall-e-seg5",
+   "name": "perimeter wall (sculta kit)",
+   "components": {
+    "transform": {
+     "x": 72.4,
+     "y": 0,
+     "z": 4.507140500000002,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "rot": {
+      "x": 0,
+      "y": -1.5707963267948966,
+      "z": 0
+     }
+    },
+    "render": {
+     "modelName": "model/wall-seg-b",
+     "castShadow": true,
+     "receiveShadow": true
+    }
+   }
+  },
+  {
+   "id": "wall-e-seg6",
+   "name": "perimeter wall (sculta kit)",
+   "components": {
+    "transform": {
+     "x": 72.4,
+     "y": 0,
+     "z": 11.085711499999999,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "rot": {
+      "x": 0,
+      "y": -1.5707963267948966,
+      "z": 0
+     }
+    },
+    "render": {
+     "modelName": "model/wall-seg-a",
+     "castShadow": true,
+     "receiveShadow": true
+    }
+   }
+  },
+  {
+   "id": "wall-e-seg7",
+   "name": "perimeter wall (sculta kit)",
+   "components": {
+    "transform": {
+     "x": 72.4,
+     "y": 0,
+     "z": 28.914285500000002,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "rot": {
+      "x": 0,
+      "y": -1.5707963267948966,
+      "z": 0
+     }
+    },
+    "render": {
+     "modelName": "model/wall-seg-b",
+     "castShadow": true,
+     "receiveShadow": true
+    }
+   }
+  },
+  {
+   "id": "wall-e-seg8",
+   "name": "perimeter wall (sculta kit)",
+   "components": {
+    "transform": {
+     "x": 72.4,
+     "y": 0,
+     "z": 35.4928565,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "rot": {
+      "x": 0,
+      "y": -1.5707963267948966,
+      "z": 0
+     }
+    },
+    "render": {
+     "modelName": "model/wall-seg-a",
+     "castShadow": true,
+     "receiveShadow": true
+    }
+   }
+  },
+  {
+   "id": "wall-e-seg9",
+   "name": "perimeter wall (sculta kit)",
+   "components": {
+    "transform": {
+     "x": 72.4,
+     "y": 0,
+     "z": 42.0714275,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "rot": {
+      "x": 0,
+      "y": -1.5707963267948966,
+      "z": 0
+     }
+    },
+    "render": {
+     "modelName": "model/wall-seg-b",
+     "castShadow": true,
+     "receiveShadow": true
+    }
+   }
+  },
+  {
+   "id": "wall-e-seg10",
+   "name": "perimeter wall (sculta kit)",
+   "components": {
+    "transform": {
+     "x": 72.4,
+     "y": 0,
+     "z": 48.649998499999995,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "rot": {
+      "x": 0,
+      "y": -1.5707963267948966,
+      "z": 0
+     }
+    },
+    "render": {
+     "modelName": "model/wall-seg-a",
+     "castShadow": true,
+     "receiveShadow": true
+    }
+   }
+  },
+  {
+   "id": "wall-e-seg11",
+   "name": "perimeter wall (sculta kit)",
+   "components": {
+    "transform": {
+     "x": 72.4,
+     "y": 0,
+     "z": 55.2285695,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "rot": {
+      "x": 0,
+      "y": -1.5707963267948966,
+      "z": 0
+     }
+    },
+    "render": {
+     "modelName": "model/wall-seg-b",
+     "castShadow": true,
+     "receiveShadow": true
+    }
+   }
+  },
+  {
+   "id": "wall-e-seg12",
+   "name": "perimeter wall (sculta kit)",
+   "components": {
+    "transform": {
+     "x": 72.4,
+     "y": 0,
+     "z": 61.8071405,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "rot": {
+      "x": 0,
+      "y": -1.5707963267948966,
+      "z": 0
+     }
+    },
+    "render": {
+     "modelName": "model/wall-seg-a",
+     "castShadow": true,
+     "receiveShadow": true
+    }
+   }
+  },
+  {
+   "id": "wall-e-seg13",
+   "name": "perimeter wall (sculta kit)",
+   "components": {
+    "transform": {
+     "x": 72.4,
+     "y": 0,
+     "z": 68.3857115,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "rot": {
+      "x": 0,
+      "y": -1.5707963267948966,
+      "z": 0
+     }
+    },
+    "render": {
+     "modelName": "model/wall-seg-b",
+     "castShadow": true,
+     "receiveShadow": true
+    }
+   }
+  },
+  {
+   "id": "wall-e-gate",
+   "name": "town gate (sculta kit)",
+   "components": {
+    "transform": {
+     "x": 72.4,
+     "y": 0,
+     "z": 20,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "rot": {
+      "x": 0,
+      "y": -1.5707963267948966,
+      "z": 0
+     }
+    },
+    "render": {
+     "modelName": "model/wall-gate",
+     "castShadow": true,
+     "receiveShadow": true
+    }
+   }
+  },
+  {
+   "id": "pier-nw",
+   "name": "corner pier (sculta kit)",
+   "components": {
+    "transform": {
+     "x": -32.4,
+     "y": 0,
+     "z": -32.4,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "rot": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+     }
+    },
+    "render": {
+     "modelName": "model/wall-pier",
+     "castShadow": true,
+     "receiveShadow": true
+    }
+   }
+  },
+  {
+   "id": "pier-ne",
+   "name": "corner pier (sculta kit)",
+   "components": {
+    "transform": {
+     "x": 72.4,
+     "y": 0,
+     "z": -32.4,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "rot": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+     }
+    },
+    "render": {
+     "modelName": "model/wall-pier",
+     "castShadow": true,
+     "receiveShadow": true
+    }
+   }
+  },
+  {
+   "id": "pier-sw",
+   "name": "corner pier (sculta kit)",
+   "components": {
+    "transform": {
+     "x": -32.4,
+     "y": 0,
+     "z": 72.4,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "rot": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+     }
+    },
+    "render": {
+     "modelName": "model/wall-pier",
+     "castShadow": true,
+     "receiveShadow": true
+    }
+   }
+  },
+  {
+   "id": "pier-se",
+   "name": "corner pier (sculta kit)",
+   "components": {
+    "transform": {
+     "x": 72.4,
+     "y": 0,
+     "z": 72.4,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "rot": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+     }
+    },
+    "render": {
+     "modelName": "model/wall-pier",
+     "castShadow": true,
+     "receiveShadow": true
+    }
+   }
+  },
+  {
    "id": "lamp-1",
    "name": "streetlight",
    "components": {
