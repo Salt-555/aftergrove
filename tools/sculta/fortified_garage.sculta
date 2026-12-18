@@ -1,0 +1,343 @@
+# fortified_garage.sculta — THE RUSTLINE GARAGE
+# Detail showcase: fortified auto-repair shop + rooftop shack + roof farm
+# + yard clutter. Z-up, metres. FRONT = -Y (same convention as gas_station).
+# Workshop x -4.5..4.5, y -3..3, walls z 0..4.3, roof 4.3..4.55, parapet to 4.97.
+# Shack on roof x 0.6..4.4, y -0.4..3.0, z 4.55..7.75 + shed roof. Mast to ~11.5.
+# PLACEMENT LAW: rot() pivots on WORLD ORIGIN — build at origin, rot, then move.
+# YAW = rot(0,0,th) about Z (vertical). Tilt/lean = rot about X or Y.
+# Bare list vars must be piped into mat() to become parts.
+# MATERIAL PALETTE (per official docs: one definition per name; repeat the
+# original args to reuse an appearance — never one name with two arg sets):
+#   concrete_pad .5/.48/.44 | oil_stain .13/.12/.11 | walls_stucco .58/.54/.46
+#   roof_tar .25/.24/.22 | metal_gray .43/.45/.46 m.3 | metal_rust .47/.26/.14 m.28
+#   metal_rust_dark .33/.17/.1 | metal_blue .3/.38/.46 | metal_green .34/.4/.3 m.2
+#   interior_dark .09/.08/.08 | glow_warm (1,.85,.55)+em2.2 | glow_red em2.5
+#   flame_orange em2.0 | glass_dark .13/.17/.19 | sign_white .68/.65/.57
+#   wood_dark .3/.22/.14 | trim_red .5/.17/.12 | tarp_canvas .62/.56/.42
+#   blade_white .68/.66/.6 | solar_dark .1/.12/.19 m.5 | wire_dark .14/.14/.14
+#   tire_black .11/.11/.11 | sandbag_tan .6/.53/.38 | drum_rust .48/.24/.12
+#   drum_blue .26/.33/.42 | drum_green .34/.4/.3 | concrete_chunk .5/.48/.44
+#   car_rust .42/.23/.13 | rust_patch .36/.18/.1 | dead_plant .45/.37/.19
+#   gh_glass alpha.22 | soil_dark .24/.18/.12 | walls_wood .45/.34/.24
+units("m")
+
+# ============================================================ SITE
+pad = box(17, 15, 0.16, at=(-0.5, -1.5, -0.04))
+  | unwrap() | mat("concrete_pad", color=(0.5, 0.48, 0.44), roughness=0.95)
+
+oil_stains = [box(2.4, 1.7, 0.03, at=(0.4, -4.1, 0.05)), box(3.1, 1.9, 0.03, at=(-2.6, -5.6, 0.05)), box(1.3, 1.1, 0.03, at=(5.7, 0.4, 0.05))]
+  | unwrap() | mat("oil_stain", color=(0.13, 0.12, 0.11), roughness=0.6)
+
+# ============================================================ WORKSHOP SHELL
+# cutters overshoot into void: door y -3.55..-1.95 (through face), z -0.05..3.05
+shop_walls = box(9, 6, 4.3, at=(0, 0, 2.15))
+  | cut(box(3.6, 1.6, 3.1), at=[(0, -2.75, 1.5)])
+  | cut(box(1.5, 1.2, 1.2), at=[(3.1, -2.9, 2.2)])
+  | cut(box(1.2, 1.4, 1.0), at=[(-4.4, -0.5, 2.2)])
+  | unwrap() | mat("walls_stucco", color=(0.58, 0.54, 0.46), roughness=0.92)
+
+shop_roof = box(9.3, 6.3, 0.25, at=(0, 0, 4.425))
+  | unwrap() | mat("roof_tar", color=(0.25, 0.24, 0.22), roughness=0.95)
+
+shop_parapet = [box(9.3, 0.14, 0.42, at=(0, -3.08, 4.76)), box(9.3, 0.14, 0.42, at=(0, 3.08, 4.76)), box(0.14, 6.3, 0.42, at=(-4.58, 0, 4.76)), box(0.14, 6.3, 0.42, at=(4.58, 0, 4.76))]
+  | unwrap() | mat("walls_stucco", color=(0.58, 0.54, 0.46), roughness=0.92)
+
+# corrugated ribs — front skips door (x -1.8..1.8) and window (x 2.35..3.85)
+shop_ribs_front = [box(0.07, 0.06, 4.1, at=(x, -3.01, 2.15)) for x in (-4.2, -3.6, -3.0, -2.4, 2.05, 4.1)]
+  | unwrap() | mat("metal_gray", color=(0.43, 0.45, 0.46), roughness=0.7, metallic=0.3)
+
+shop_ribs_left = [box(0.06, 0.07, 4.1, at=(-4.51, y, 2.15)) for y in (-2.7, -2.1, -1.5, 0.6, 1.2, 1.8, 2.4)]
+  | unwrap() | mat("metal_gray", color=(0.43, 0.45, 0.46), roughness=0.7, metallic=0.3)
+
+shop_ribs_right = [box(0.06, 0.07, 4.1, at=(4.51, y, 2.15)) for y in (-2.7, -2.1, -1.5, -0.9, -0.3, 0.3, 0.9, 1.5, 2.1, 2.7)]
+  | unwrap() | mat("metal_gray", color=(0.43, 0.45, 0.46), roughness=0.7, metallic=0.3)
+
+# scavenged patch panels: front patches thin in Y, side patches thin in X;
+# tilt = rot about own origin BEFORE move (rot pivots world origin)
+shop_patches = [box(0.9, 0.05, 0.7) | rot(0, 0, 2) | move(-3.4, -3.02, 1.1), box(0.6, 0.05, 0.9) | move(2.1, -3.02, 3.6), box(1.1, 0.05, 0.5) | rot(0, 0, -3) | move(-1.2, -3.02, 0.55), box(0.05, 0.7, 0.6) | move(-4.52, 1.6, 3.3), box(0.05, 0.5, 0.8) | rot(0, 0, 4) | move(4.52, -1.8, 1.2)]
+  | unwrap() | mat("metal_rust", color=(0.47, 0.26, 0.14), roughness=0.82, metallic=0.28)
+
+# ============================================================ ROLL-UP DOOR
+door_frame = [box(0.16, 0.18, 3.15, at=(-1.9, -3.02, 1.575)), box(0.16, 0.18, 3.15, at=(1.9, -3.02, 1.575)), box(3.96, 0.18, 0.2, at=(0, -3.02, 3.1)), box(0.22, 0.12, 0.26, at=(-1.5, -3.06, 0.13)), box(0.22, 0.12, 0.26, at=(1.5, -3.06, 0.13))]
+  | unwrap() | mat("metal_blue", color=(0.3, 0.38, 0.46), roughness=0.72, metallic=0.32)
+
+# half-open ribbed panel covering top of opening (z 1.845..2.995)
+rollup_door = box(3.5, 0.1, 1.15, at=(0, -3.04, 2.42))
+  | add(box(3.5, 0.05, 0.07), at=[(0, -3.1, 2.0), (0, -3.1, 2.3), (0, -3.1, 2.6), (0, -3.1, 2.88)])
+  | add(box(3.5, 0.14, 0.12), at=[(0, -3.04, 1.9)])
+  | unwrap() | mat("metal_blue", color=(0.3, 0.38, 0.46), roughness=0.72, metallic=0.32)
+
+# dark interior slab at BACK of recess; leaves 0.7 m void for the work light
+door_recess_dark = box(3.58, 0.4, 3.02, at=(0, -2.1, 1.51))
+  | unwrap() | mat("interior_dark", color=(0.09, 0.08, 0.08), roughness=1.0)
+
+worklight = [cyl(0.015, 0.4, segs=6, at=(0, -2.6, 2.85)), cone(0.15, 0.05, 0.13, segs=10, at=(0, -2.6, 2.62)), sphere(0.06, segs=6, rings=4, at=(0, -2.6, 2.54))]
+  | unwrap() | mat("glow_warm", color=(1.0, 0.85, 0.55), emissive=(1.0, 0.82, 0.5), emissive_strength=2.2)
+
+toolchest_inside = box(0.72, 0.42, 0.5, at=(-1.05, -2.5, 0.25))
+  | unwrap() | mat("trim_red", color=(0.5, 0.17, 0.12), roughness=0.7)
+
+# ============================================================ WINDOWS
+front_window = [box(1.62, 0.1, 0.1, at=(3.1, -3.02, 1.56)), box(1.62, 0.1, 0.1, at=(3.1, -3.02, 2.84)), box(0.1, 0.1, 1.3, at=(2.32, -3.02, 2.2)), box(0.1, 0.1, 1.3, at=(3.88, -3.02, 2.2)), box(1.5, 0.05, 1.2, at=(3.1, -2.96, 2.2)), box(0.05, 0.07, 1.2, at=(3.1, -3.0, 2.2)), box(1.5, 0.07, 0.05, at=(3.1, -3.0, 2.2))]
+  | unwrap() | mat("glow_warm", color=(1.0, 0.85, 0.55), emissive=(1.0, 0.82, 0.5), emissive_strength=2.2)
+
+# left boarded window: 3 planks + 1 tilted 3 deg (tilt about Z stays in-plane)
+left_window_boards = [box(0.06, 1.5, 0.24, at=(-4.52, -0.5, 1.85)), box(0.06, 1.5, 0.24, at=(-4.52, -0.5, 2.18)), box(0.06, 1.5, 0.24, at=(-4.52, -0.5, 2.51)), box(0.06, 1.45, 0.22) | rot(0, 0, 3) | move(-4.52, -0.5, 2.78)]
+  | unwrap() | mat("wood_dark", color=(0.3, 0.22, 0.14), roughness=0.9)
+
+# ============================================================ SIGNAGE
+main_sign_board = box(3.7, 0.14, 1.05, at=(0, -3.03, 3.72))
+  | unwrap() | mat("metal_rust_dark", color=(0.33, 0.17, 0.1), roughness=0.85)
+
+# text3d: x/z-centered on move point, extrudes -Y. Board front face y=-3.10.
+main_sign_text = text3d("REPAIRS", height=0.55, depth=0.07)
+  | rot(90, 0, 0) | move(0, -3.08, 3.72)
+  | unwrap() | mat("sign_white", color=(0.68, 0.65, 0.57), roughness=0.8)
+
+side_sign_boards = [box(0.85, 0.08, 0.45, at=(2.55, -3.05, 3.55)), box(0.85, 0.08, 0.45, at=(3.5, -3.05, 3.55))]
+  | unwrap() | mat("sign_white", color=(0.68, 0.65, 0.57), roughness=0.8)
+
+side_sign_texts = [text3d("OIL", height=0.2, depth=0.05) | rot(90, 0, 0) | move(2.55, -3.07, 3.55), text3d("TIRES", height=0.2, depth=0.05) | rot(90, 0, 0) | move(3.5, -3.07, 3.55)]
+  | unwrap() | mat("trim_red", color=(0.5, 0.17, 0.12), roughness=0.7)
+
+# ============================================================ UTILITIES ON WALL
+conduit_meter = [cyl(0.035, 3.9, segs=6, at=(4.3, -3.06, 2.1)), box(0.24, 0.14, 0.32, at=(4.3, -3.08, 2.5)), box(0.42, 0.22, 0.56, at=(4.3, -3.1, 1.35))]
+  | unwrap() | mat("metal_gray", color=(0.43, 0.45, 0.46), roughness=0.7, metallic=0.3)
+
+gutter = box(9.3, 0.13, 0.13, at=(0, -3.09, 4.36))
+  | unwrap() | mat("metal_gray", color=(0.43, 0.45, 0.46), roughness=0.7, metallic=0.3)
+
+downspout = [cyl(0.05, 3.4, segs=8, at=(-4.32, -3.04, 2.6)), cyl(0.05, 0.7, segs=8) | rot(55, 0, 0) | move(-4.32, -3.25, 0.85)]
+  | unwrap() | mat("metal_gray", color=(0.43, 0.45, 0.46), roughness=0.7, metallic=0.3)
+
+rain_barrel = cyl(0.3, 0.92, segs=10, at=(-4.32, -3.62, 0.46))
+  | unwrap() | mat("drum_blue", color=(0.26, 0.33, 0.42), roughness=0.8, metallic=0.2)
+
+back_vents = [box(0.62, 0.12, 0.52, at=(2.0, 3.04, 3.0)), box(0.5, 0.12, 0.4, at=(-2.6, 3.04, 2.7))]
+  | unwrap() | mat("metal_gray", color=(0.43, 0.45, 0.46), roughness=0.7, metallic=0.3)
+
+# ============================================================ ROOF SHACK
+shack_walls = box(3.8, 3.4, 3.2, at=(2.5, 1.3, 6.15))
+  | cut(box(0.95, 1.2, 2.05), at=[(1.5, -0.4, 5.55)])
+  | cut(box(1.25, 1.2, 1.05), at=[(3.3, -0.4, 6.3)])
+  | cut(box(1.2, 1.25, 0.95), at=[(4.4, 1.5, 6.3)])
+  | unwrap() | mat("walls_wood", color=(0.45, 0.34, 0.24), roughness=0.9)
+
+shack_trim = [box(0.12, 0.12, 3.2, at=(0.66, -0.34, 6.15)), box(0.12, 0.12, 3.2, at=(4.34, -0.34, 6.15)), box(0.12, 0.12, 3.2, at=(0.66, 2.94, 6.15)), box(0.12, 0.12, 3.2, at=(4.34, 2.94, 6.15)), box(3.9, 0.09, 0.12, at=(2.5, -0.42, 7.6))]
+  | unwrap() | mat("wood_dark", color=(0.3, 0.22, 0.14), roughness=0.9)
+
+# shed roof: +8 deg about X drops the FRONT (-Y) edge. Front low ~7.64, back ~8.2.
+shack_roof = box(4.3, 4.0, 0.14) | rot(8, 0, 0) | move(2.5, 1.3, 7.92)
+  | unwrap() | mat("roof_tar", color=(0.25, 0.24, 0.22), roughness=0.95)
+
+shack_fascia = box(4.3, 0.1, 0.22, at=(2.5, -0.66, 7.72))
+  | unwrap() | mat("trim_red", color=(0.5, 0.17, 0.12), roughness=0.7)
+
+shack_door = box(0.88, 0.07, 1.98, at=(1.5, -0.44, 5.54))
+  | unwrap() | mat("wood_dark", color=(0.3, 0.22, 0.14), roughness=0.9)
+
+shack_window_glow = [box(1.15, 0.05, 0.95, at=(3.3, -0.4, 6.3)), box(0.05, 0.07, 0.95, at=(3.3, -0.44, 6.3)), box(1.15, 0.07, 0.05, at=(3.3, -0.44, 6.3))]
+  | unwrap() | mat("glow_warm", color=(1.0, 0.85, 0.55), emissive=(1.0, 0.82, 0.5), emissive_strength=2.2)
+
+shack_side_window = box(0.05, 1.15, 0.88, at=(4.42, 1.5, 6.3))
+  | unwrap() | mat("glass_dark", color=(0.13, 0.17, 0.19), roughness=0.4)
+
+# access ladder on RIGHT wall: ground -> terrace over parapet. Tilt about Y
+# leans top toward -X (the wall); stringers offset in Y stay parallel.
+ladder_rails = [box(0.06, 0.06, 5.3, at=(0, -0.25, 2.65)) | rot(0, -4, 0) | move(4.98, 1.5, 0), box(0.06, 0.06, 5.3, at=(0, 0.25, 2.65)) | rot(0, -4, 0) | move(4.98, 1.5, 0)]
+  | unwrap() | mat("metal_gray", color=(0.43, 0.45, 0.46), roughness=0.7, metallic=0.3)
+
+ladder_rungs = [box(0.05, 0.5, 0.05, at=(0, 0, z)) | rot(0, -4, 0) | move(4.98, 1.5, 0) for z in (0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5)]
+  | unwrap() | mat("metal_gray", color=(0.43, 0.45, 0.46), roughness=0.7, metallic=0.3)
+
+# ============================================================ ROOF FARM
+tank_frame = box(0.09, 0.09, 0.55, at=(-3.3, 1.15, 4.83))
+  | add(box(0.09, 0.09, 0.55), at=[(-2.1, 1.15, 4.83), (-3.3, 2.25, 4.83), (-2.1, 2.25, 4.83)])
+  | add(box(1.3, 0.07, 0.07), at=[(-2.7, 1.15, 5.05), (-2.7, 2.25, 5.05)])
+  | unwrap() | mat("metal_rust", color=(0.47, 0.26, 0.14), roughness=0.82, metallic=0.28)
+
+water_tank = [cyl(0.85, 1.5, segs=12, at=(-2.7, 1.7, 5.85)), cyl(0.88, 0.07, segs=12, at=(-2.7, 1.7, 5.35)), cyl(0.88, 0.07, segs=12, at=(-2.7, 1.7, 6.35)), cyl(0.3, 0.14, segs=10, at=(-2.7, 1.7, 6.66)), cyl(0.04, 0.3, segs=6) | rot(90, 0, 0) | move(-2.7, 0.7, 5.3)]
+  | unwrap() | mat("metal_rust", color=(0.47, 0.26, 0.14), roughness=0.82, metallic=0.28)
+
+solar_frame = [box(3.9, 0.1, 0.12, at=(-2.1, -1.7, 4.95)), box(0.08, 0.08, 0.5, at=(-3.9, -1.7, 4.8)), box(0.08, 0.08, 0.5, at=(-0.4, -1.7, 4.8))]
+  | unwrap() | mat("wood_dark", color=(0.3, 0.22, 0.14), roughness=0.9)
+
+solar_panels = [box(1.15, 1.75, 0.06) | rot(-32, 0, 0) | move(x, -1.85, 5.22) for x in (-3.45, -2.15, -0.85)]
+  | unwrap() | mat("solar_dark", color=(0.1, 0.12, 0.19), roughness=0.35, metallic=0.5)
+
+wind_turbine = [cyl(0.07, 2.4, segs=8, at=(-4.0, -2.3, 5.65)), box(0.26, 0.46, 0.26, at=(-4.0, -2.3, 6.92)), cyl(0.09, 0.16, segs=8) | rot(90, 0, 0) | move(-4.0, -2.52, 6.92), box(0.05, 0.5, 0.32, at=(-4.0, -1.98, 6.95))]
+  | unwrap() | mat("metal_gray", color=(0.43, 0.45, 0.46), roughness=0.7, metallic=0.3)
+
+# blades pivot about the hub at ORIGIN (rot before move); sweep in XZ plane
+turbine_blades = [box(0.12, 0.045, 1.35, at=(0, 0, 0.60)) | rot(0, 120 * i, 0) | move(-4.0, -2.58, 6.92) for i in range(3)]
+  | unwrap() | mat("blade_white", color=(0.68, 0.66, 0.6), roughness=0.7)
+
+# sagging tarp: 3 stitched rows (shack edge -> mid sag -> pole edge)
+awning_tarp = sheet([[(0.8, -0.5, 7.3), (2.55, -0.5, 7.22), (4.3, -0.5, 7.3)], [(0.8, -1.4, 6.9), (2.55, -1.4, 6.62), (4.3, -1.4, 6.9)], [(0.8, -2.3, 6.52), (2.55, -2.3, 6.4), (4.3, -2.3, 6.52)]], t=0.035)
+  | unwrap() | mat("tarp_canvas", color=(0.62, 0.56, 0.42), roughness=0.92)
+
+awning_poles = [cyl(0.045, 1.97, segs=8, at=(0.85, -2.3, 5.53)), cyl(0.045, 1.97, segs=8, at=(4.25, -2.3, 5.53))]
+  | unwrap() | mat("metal_rust", color=(0.47, 0.26, 0.14), roughness=0.82, metallic=0.28)
+
+chimney = [cyl(0.09, 1.35, segs=8, at=(3.7, 2.45, 8.35)), cone(0.15, 0.03, 0.12, segs=8, at=(3.7, 2.45, 9.08))]
+  | unwrap() | mat("metal_rust_dark", color=(0.33, 0.17, 0.1), roughness=0.85)
+
+antenna_mast = [cyl(0.045, 3.5, segs=6, at=(3.9, 2.6, 9.7)), box(1.15, 0.05, 0.05, at=(3.9, 2.6, 10.65)), box(0.05, 0.8, 0.05, at=(3.9, 2.6, 11.0)), box(0.7, 0.04, 0.04, at=(3.9, 2.6, 9.9))]
+  | unwrap() | mat("metal_gray", color=(0.43, 0.45, 0.46), roughness=0.7, metallic=0.3)
+
+mast_dish = cone(0.42, 0.09, 0.17, segs=12) | rot(-52, 20, 0) | move(3.55, 2.35, 10.15)
+  | unwrap() | mat("sign_white", color=(0.68, 0.65, 0.57), roughness=0.8)
+
+beacon = sphere(0.065, segs=6, rings=4, at=(3.9, 2.6, 11.5))
+  | unwrap() | mat("glow_red", color=(0.9, 0.15, 0.1), emissive=(0.9, 0.15, 0.1), emissive_strength=2.5)
+
+mast_guys = [tube([(3.9, 2.6, 11.1), (2.55, 3.15, 7.95)], r=0.03), tube([(3.9, 2.6, 11.1), (4.55, 1.55, 7.95)], r=0.03)]
+  | unwrap() | mat("wire_dark", color=(0.14, 0.14, 0.14), roughness=0.6)
+
+pallets_crate = [box(1.0, 0.82, 0.05, at=(2.7, -1.55, 4.6)), box(1.0, 0.82, 0.05) | rot(0, 0, 90) | move(2.7, -1.55, 4.78), box(0.72, 0.62, 0.55) | rot(0, 0, 12) | move(2.7, -1.55, 5.08)]
+  | unwrap() | mat("wood_dark", color=(0.3, 0.22, 0.14), roughness=0.9)
+
+roof_tires = [torus(0.27, 0.1, segs=10, rings=6, at=(-0.3, 2.55, 4.66)), torus(0.27, 0.1, segs=10, rings=6, at=(-0.25, 2.5, 4.86)), torus(0.27, 0.1, segs=10, rings=6, at=(0.35, 2.2, 4.66))]
+  | unwrap() | mat("tire_black", color=(0.11, 0.11, 0.11), roughness=0.95)
+
+planters = [box(0.95, 0.45, 0.34, at=(0.85, -2.75, 4.72)), box(0.85, 0.35, 0.07, at=(0.85, -2.75, 4.9)), icosphere(0.17, subdiv=0, at=(0.65, -2.75, 5.05)), icosphere(0.14, subdiv=0, at=(1.05, -2.7, 5.02)), box(0.9, 0.42, 0.32, at=(-1.7, 2.65, 4.71)), box(0.8, 0.32, 0.07, at=(-1.7, 2.65, 4.88)), icosphere(0.16, subdiv=0, at=(-1.7, 2.65, 5.02))]
+  | unwrap() | mat("dead_plant", color=(0.45, 0.37, 0.19), roughness=0.95)
+
+string_wire_1 = tube([(0.85, -2.3, 6.5), (1.7, -2.3, 6.28), (2.55, -2.3, 6.22), (3.4, -2.3, 6.28), (4.25, -2.3, 6.5)], r=0.028)
+  | unwrap() | mat("wire_dark", color=(0.14, 0.14, 0.14), roughness=0.6)
+
+string_bulbs_1 = [sphere(0.042, segs=6, rings=4, at=(x, -2.3, z - 0.05)) for (x, z) in ((1.7, 6.28), (2.55, 6.22), (3.4, 6.28))]
+  | unwrap() | mat("glow_warm", color=(1.0, 0.85, 0.55), emissive=(1.0, 0.82, 0.5), emissive_strength=2.2)
+
+string_wire_2 = tube([(0.6, -0.5, 7.2), (-1.3, -1.5, 6.42), (-2.9, -2.3, 6.0), (-4.3, -3.02, 5.0)], r=0.028)
+  | unwrap() | mat("wire_dark", color=(0.14, 0.14, 0.14), roughness=0.6)
+
+string_bulbs_2 = [sphere(0.042, segs=6, rings=4, at=(x, y, z - 0.05)) for (x, y, z) in ((-1.3, -1.5, 6.42), (-2.9, -2.3, 6.0))]
+  | unwrap() | mat("glow_warm", color=(1.0, 0.85, 0.55), emissive=(1.0, 0.82, 0.5), emissive_strength=2.2)
+
+# ============================================================ YARD: FORTIFICATIONS
+sandbags_front = [sphere(0.29, segs=7, rings=4) | scale(1.5, 0.85, 0.72) | move(x, y, z) for (x, y, z) in ((1.8, -4.3, 0.21), (2.6, -4.42, 0.21), (3.4, -4.3, 0.21), (4.2, -4.42, 0.21), (5.0, -4.3, 0.21), (2.2, -4.36, 0.56), (3.0, -4.48, 0.56), (3.8, -4.36, 0.56), (4.6, -4.48, 0.56), (2.6, -4.42, 0.91), (3.4, -4.3, 0.91), (4.2, -4.42, 0.91), (5.35, -3.5, 0.21), (5.45, -2.7, 0.21), (5.3, -1.9, 0.21))]
+  | unwrap() | mat("sandbag_tan", color=(0.6, 0.53, 0.38), roughness=0.97)
+
+tire_barriers = torus(0.34, 0.13, segs=10, rings=6, at=(-6.8, -4.2, 0.14))
+  | add(torus(0.34, 0.13, segs=10, rings=6), at=[(-6.77, -4.22, 0.41), (-6.82, -4.18, 0.68), (-6.45, -4.5, 0.14), (-6.48, -4.52, 0.41), (-5.55, -7.5, 0.14), (-5.6, -7.55, 0.41)])
+  | unwrap() | mat("tire_black", color=(0.11, 0.11, 0.11), roughness=0.95)
+
+drums_rust = [cyl(0.29, 0.88, segs=10, at=(5.45, -0.4, 0.44)), cyl(0.29, 0.88, segs=10, at=(6.1, 0.35, 0.44)), cyl(0.29, 0.29, segs=10) | rot(90, 0, 25) | move(5.75, 1.15, 0.29)]
+  | unwrap() | mat("drum_rust", color=(0.48, 0.24, 0.12), roughness=0.82, metallic=0.25)
+
+drums_blue = [cyl(0.29, 0.88, segs=10, at=(5.5, 0.55, 0.44)), cyl(0.29, 0.88, segs=10, at=(6.15, -0.35, 0.44))]
+  | unwrap() | mat("drum_blue", color=(0.26, 0.33, 0.42), roughness=0.8, metallic=0.2)
+
+drums_green = [cyl(0.29, 0.88, segs=10, at=(6.35, 0.95, 0.44))]
+  | unwrap() | mat("drum_green", color=(0.34, 0.4, 0.3), roughness=0.82, metallic=0.2)
+
+burn_barrel = cyl(0.31, 0.9, segs=10, at=(-4.75, -4.35, 0.45))
+  | unwrap() | mat("metal_rust_dark", color=(0.33, 0.17, 0.1), roughness=0.85)
+
+flame = cone(0.18, 0.04, 0.45, segs=7, at=(-4.75, -4.35, 1.06))
+  | unwrap() | mat("flame_orange", color=(1.0, 0.45, 0.08), emissive=(1.0, 0.45, 0.08), emissive_strength=2.0)
+
+fence_panels = [box(1.9, 0.07, 1.7, at=(-7.6, -8.55, 0.85)), box(1.9, 0.07, 1.7, at=(-5.7, -8.55, 0.85)), box(0.07, 1.9, 1.7, at=(-8.65, -7.0, 0.85)), box(0.07, 1.9, 1.7) | rot(0, 5, 0) | move(-8.65, -5.1, 0.85)]
+  | unwrap() | mat("metal_green", color=(0.34, 0.4, 0.3), roughness=0.85, metallic=0.2)
+
+fence_ribs_front = [box(0.06, 0.05, 1.66, at=(-8.4 + i * 0.24, -8.6, 0.85)) for i in range(15)]
+  | unwrap() | mat("metal_green", color=(0.34, 0.4, 0.3), roughness=0.85, metallic=0.2)
+
+fence_ribs_left = [box(0.05, 0.06, 1.66, at=(-8.7, -7.8 + i * 0.24, 0.85)) for i in range(15)]
+  | unwrap() | mat("metal_green", color=(0.34, 0.4, 0.3), roughness=0.85, metallic=0.2)
+
+fence_posts = cyl(0.055, 1.95, segs=6, at=(-8.55, -8.55, 0.97))
+  | add(cyl(0.055, 1.95, segs=6), at=[(-6.65, -8.55, 0.97), (-4.75, -8.55, 0.97), (-8.65, -7.95, 0.97), (-8.65, -6.05, 0.97), (-8.65, -4.15, 0.97)])
+  | unwrap() | mat("wood_dark", color=(0.3, 0.22, 0.14), roughness=0.9)
+
+def coil(cx, cy, cz) = tube([(0.24 * cos(i * pi / 2), 0.24 * sin(i * pi / 2), i * 0.022) for i in range(17)], r=0.02) | move(cx, cy, cz)
+
+barb_coils = [coil(-8.55, -8.55, 1.9), coil(-4.75, -8.55, 1.9)]
+  | unwrap() | mat("metal_rust", color=(0.47, 0.26, 0.14), roughness=0.82, metallic=0.28)
+
+jersey_barriers = [extrude2d([(-0.3, 0), (0.3, 0), (0.13, 0.8), (-0.13, 0.8)], 0, 1.6) | rot(0, 90, 0) | move(-7.3, -5.9, 0), extrude2d([(-0.3, 0), (0.3, 0), (0.13, 0.8), (-0.13, 0.8)], 0, 1.6) | rot(0, 90, 0) | rot(0, 0, 6) | move(-6.0, -7.9, 0)]
+  | unwrap() | mat("concrete_chunk", color=(0.5, 0.48, 0.44), roughness=0.95)
+
+concrete_blocks = [box(0.42, 0.22, 0.22, at=(-5.05, -1.05, 0.11)), box(0.42, 0.22, 0.22) | rot(0, 0, 8) | move(-5.0, -0.75, 0.11), box(0.42, 0.22, 0.22, at=(-5.02, -0.9, 0.33)), box(0.42, 0.22, 0.22) | rot(0, 0, -14) | move(-4.6, -0.9, 0.11)]
+  | unwrap() | mat("concrete_chunk", color=(0.5, 0.48, 0.44), roughness=0.95)
+
+debris_rocks = [icosphere(0.14 + rand(i, 11) * 0.14, subdiv=0, at=(-6.9 + rand(i, 3) * 1.3, -7.4 + rand(i, 17) * 1.1, 0.1)) for i in range(6)]
+  | unwrap() | mat("concrete_chunk", color=(0.5, 0.48, 0.44), roughness=0.95)
+
+debris_pipes = [cyl(0.05, 1.1, segs=6) | rot(90, 0, 40) | move(-5.3, -6.6, 0.06), cyl(0.04, 0.8, segs=6) | rot(90, 0, -70) | move(-6.2, -3.0, 0.05)]
+  | unwrap() | mat("concrete_chunk", color=(0.5, 0.48, 0.44), roughness=0.95)
+
+# ============================================================ THE CAR (yaw 20 deg, front = local +X)
+# every car part: built at origin in car-local coords -> rot(0,0,20) -> move
+car_body = box(3.7, 1.62, 0.66, at=(0, 0, 0.72)) | rot(0, 0, 20) | move(-2.6, -5.6, 0)
+  | unwrap() | mat("car_rust", color=(0.42, 0.23, 0.13), roughness=0.85, metallic=0.2)
+
+car_cabin = box(1.85, 1.5, 0.58, at=(-0.25, 0, 1.34)) | rot(0, 0, 20) | move(-2.6, -5.6, 0)
+  | unwrap() | mat("car_rust", color=(0.42, 0.23, 0.13), roughness=0.85, metallic=0.2)
+
+car_windows = [box(1.3, 0.06, 0.4, at=(-0.25, 0.76, 1.38)), box(1.3, 0.06, 0.4, at=(-0.25, -0.76, 1.38)), box(0.06, 1.3, 0.42, at=(0.66, 0, 1.36)), box(0.06, 1.25, 0.4, at=(-1.16, 0, 1.36))]
+  | rot(0, 0, 20) | move(-2.6, -5.6, 0)
+  | unwrap() | mat("glass_dark", color=(0.13, 0.17, 0.19), roughness=0.4)
+
+car_patches = [box(0.55, 0.05, 0.36, at=(0.85, 0.83, 0.78)), box(0.4, 0.05, 0.5) | rot(0, 0, 5) | move(-0.9, -0.83, 0.66), box(0.6, 0.05, 0.3) | rot(0, 0, -4) | move(0.2, 0.83, 0.5)]
+  | rot(0, 0, 20) | move(-2.6, -5.6, 0)
+  | unwrap() | mat("rust_patch", color=(0.36, 0.18, 0.1), roughness=0.9)
+
+car_wheels = [cyl(0.33, 0.22, segs=10, axis=y, at=(1.15, 0.84, 0.33)), cyl(0.33, 0.22, segs=10, axis=y, at=(1.15, -0.84, 0.33)), cyl(0.33, 0.22, segs=10, axis=y, at=(-1.15, 0.84, 0.33)), cyl(0.15, 0.26, segs=8, axis=y, at=(1.15, 0.84, 0.33)), cyl(0.15, 0.26, segs=8, axis=y, at=(1.15, -0.84, 0.33)), cyl(0.15, 0.26, segs=8, axis=y, at=(-1.15, 0.84, 0.33))]
+  | rot(0, 0, 20) | move(-2.6, -5.6, 0)
+  | unwrap() | mat("tire_black", color=(0.11, 0.11, 0.11), roughness=0.95)
+
+# rear-left wheel missing: jack stand under the sill + spare lying nearby
+car_jackstand = [cone(0.15, 0.07, 0.3, segs=8, at=(-1.3, -0.8, 0.24)), box(0.3, 0.3, 0.07, at=(-1.3, -0.8, 0.055))]
+  | rot(0, 0, 20) | move(-2.6, -5.6, 0)
+  | unwrap() | mat("metal_rust", color=(0.47, 0.26, 0.14), roughness=0.82, metallic=0.28)
+
+car_spare = torus(0.33, 0.12, segs=10, rings=6, at=(-2.35, -1.25, 0.12)) | rot(0, 0, 20) | move(-2.6, -5.6, 0)
+  | unwrap() | mat("tire_black", color=(0.11, 0.11, 0.11), roughness=0.95)
+
+# ============================================================ YARD: GEAR
+engine_hoist = [box(1.15, 0.09, 0.09, at=(0.3, -5.35, 0.05)), box(1.15, 0.09, 0.09, at=(0.3, -4.65, 0.05)), cyl(0.06, 1.95, segs=8, at=(0.3, -5.0, 0.97)), box(0.95, 0.08, 0.08) | rot(0, 0, -8) | move(0.75, -5.0, 1.9), tube([(1.18, -5.0, 1.83), (1.18, -5.0, 1.42)], r=0.016)]
+  | unwrap() | mat("metal_blue", color=(0.3, 0.38, 0.46), roughness=0.72, metallic=0.32)
+
+engine_block = [box(0.54, 0.44, 0.46, at=(1.18, -5.0, 1.18)), cyl(0.07, 0.14, segs=8, at=(1.02, -5.12, 1.47)), cyl(0.07, 0.14, segs=8, at=(1.18, -5.12, 1.47)), cyl(0.07, 0.14, segs=8, at=(1.34, -5.12, 1.47)), cyl(0.1, 0.2, segs=8) | rot(90, 0, 0) | move(1.18, -4.82, 1.1)]
+  | unwrap() | mat("metal_rust_dark", color=(0.33, 0.17, 0.1), roughness=0.85)
+
+toolchest_out = [box(0.95, 0.52, 0.86) | rot(0, 0, -15) | move(2.3, -3.75, 0.55), box(0.85, 0.06, 0.2) | rot(0, 0, -15) | move(2.3, -3.98, 0.35), box(0.85, 0.06, 0.2) | rot(0, 0, -15) | move(2.3, -3.98, 0.62), box(0.85, 0.06, 0.2) | rot(0, 0, -15) | move(2.3, -3.98, 0.89)]
+  | unwrap() | mat("trim_red", color=(0.5, 0.17, 0.12), roughness=0.7)
+
+workbench = [box(2.0, 0.62, 0.09, at=(-3.3, -3.72, 0.9)), box(1.9, 0.55, 0.05, at=(-3.3, -3.72, 0.3)), box(0.08, 0.08, 0.86, at=(-4.2, -3.95, 0.43)), box(0.08, 0.08, 0.86, at=(-2.4, -3.95, 0.43)), box(0.08, 0.08, 0.86, at=(-4.2, -3.49, 0.43)), box(0.08, 0.08, 0.86, at=(-2.4, -3.49, 0.43)), box(0.2, 0.16, 0.18, at=(-2.6, -3.72, 1.03)), cyl(0.07, 0.2, segs=8, at=(-3.9, -3.6, 1.04)), box(0.32, 0.22, 0.07, at=(-3.3, -3.85, 0.98))]
+  | unwrap() | mat("wood_dark", color=(0.3, 0.22, 0.14), roughness=0.9)
+
+jack_stands = [cone(0.1, 0.05, 0.24, segs=6, at=(-1.15, -4.35, 0.15)), box(0.2, 0.2, 0.05, at=(-1.15, -4.35, 0.03)), cone(0.1, 0.05, 0.24, segs=6, at=(-0.75, -4.6, 0.15)), box(0.2, 0.2, 0.05, at=(-0.75, -4.6, 0.03))]
+  | unwrap() | mat("trim_red", color=(0.5, 0.17, 0.12), roughness=0.7)
+
+batteries = [box(0.27, 0.18, 0.22) | move(-2.15, -3.95, 0.11), box(0.27, 0.18, 0.22) | rot(0, 0, 20) | move(-1.85, -4.0, 0.11), box(0.27, 0.18, 0.22) | rot(0, 0, -12) | move(-2.0, -3.97, 0.33), cyl(0.025, 0.06, segs=6, at=(-2.15, -4.0, 0.25)), cyl(0.025, 0.06, segs=6, at=(-2.08, -3.9, 0.25))]
+  | unwrap() | mat("metal_gray", color=(0.43, 0.45, 0.46), roughness=0.7, metallic=0.3)
+
+# ============================================================ GARDEN (left side)
+gh_frame = [box(0.09, 0.09, 2.0, at=(-8.05, -0.25, 1.0)), box(0.09, 0.09, 2.0, at=(-5.15, -0.25, 1.0)), box(0.09, 0.09, 2.0, at=(-8.05, 1.85, 1.0)), box(0.09, 0.09, 2.0, at=(-5.15, 1.85, 1.0)), box(3.0, 0.09, 0.09, at=(-6.6, -0.25, 1.98)), box(3.0, 0.09, 0.09, at=(-6.6, 1.85, 1.98)), box(0.09, 2.2, 0.09, at=(-8.05, 0.8, 1.98)), box(0.09, 2.2, 0.09, at=(-5.15, 0.8, 1.98)), box(0.07, 0.07, 1.9, at=(-6.6, -0.25, 0.95)), box(0.07, 0.07, 1.9, at=(-6.6, 1.85, 0.95)), box(3.0, 2.2, 0.16, at=(-6.6, 0.8, 0.08))]
+  | unwrap() | mat("wood_dark", color=(0.3, 0.22, 0.14), roughness=0.9)
+
+# flat glazed roof resting on the rails + a small vent monitor on top
+gh_glazing = [box(2.85, 0.04, 1.75, at=(-6.6, -0.25, 1.05)), box(2.85, 0.04, 1.75, at=(-6.6, 1.85, 1.05)), box(0.04, 2.05, 1.75, at=(-8.05, 0.8, 1.05)), box(0.04, 2.05, 1.75, at=(-5.15, 0.8, 1.05)), box(3.2, 2.45, 0.06, at=(-6.6, 0.8, 2.05)), box(0.8, 0.6, 0.25, at=(-6.6, 0.8, 2.2))]
+  | unwrap() | mat("gh_glass", color=(0.6, 0.7, 0.65), alpha=0.22, roughness=0.3)
+
+gh_beds = [box(1.15, 0.5, 0.28, at=(-7.4, 0.35, 0.3)), box(1.15, 0.5, 0.28, at=(-5.8, 1.25, 0.3)), box(1.05, 0.4, 0.08, at=(-7.4, 0.35, 0.46)), box(1.05, 0.4, 0.08, at=(-5.8, 1.25, 0.46)), icosphere(0.13, subdiv=0, at=(-7.7, 0.35, 0.58)), icosphere(0.11, subdiv=0, at=(-7.15, 0.3, 0.56)), icosphere(0.13, subdiv=0, at=(-6.05, 1.25, 0.58)), icosphere(0.1, subdiv=0, at=(-5.55, 1.3, 0.55))]
+  | unwrap() | mat("soil_dark", color=(0.24, 0.18, 0.12), roughness=1.0)
+
+garden_beds = [box(2.2, 1.0, 0.32, at=(-6.35, -1.95, 0.16)), box(2.2, 1.0, 0.32, at=(-6.35, -3.45, 0.16)), box(2.05, 0.85, 0.1, at=(-6.35, -1.95, 0.34)), box(2.05, 0.85, 0.1, at=(-6.35, -3.45, 0.34))]
+  | unwrap() | mat("wood_dark", color=(0.3, 0.22, 0.14), roughness=0.9)
+
+crops = [cone(0.1, 0.02, 0.2, segs=5, at=(x, y, 0.48)) for (x, y) in ((-7.2, -1.95), (-6.75, -1.9), (-6.3, -2.0), (-5.85, -1.95), (-5.4, -2.0), (-7.2, -3.45), (-6.75, -3.5), (-6.3, -3.4), (-5.85, -3.5), (-5.4, -3.45))]
+  | unwrap() | mat("dead_plant", color=(0.45, 0.37, 0.19), roughness=0.95)
+
+stump = cyl(0.34, 0.4, segs=8, at=(-7.9, -4.7, 0.2))
+  | unwrap() | mat("wood_dark", color=(0.3, 0.22, 0.14), roughness=0.9)
+
+# ============================================================ POWER (pole + sagging drops)
+utility_pole = [cyl(0.11, 6.6, segs=8, at=(-8.2, -7.8, 3.3)), box(0.1, 1.35, 0.1, at=(-8.2, -7.8, 6.15)), cyl(0.16, 0.42, segs=8, at=(-8.02, -7.8, 5.35)), cyl(0.045, 0.12, segs=6, at=(-8.2, -8.35, 6.26)), cyl(0.045, 0.12, segs=6, at=(-8.2, -7.25, 6.26))]
+  | unwrap() | mat("wood_dark", color=(0.3, 0.22, 0.14), roughness=0.9)
+
+power_wires = [tube([(-8.2, -8.35, 6.3), (-5.2, -7.0, 5.15), (-1.8, -5.4, 4.4), (1.6, -4.0, 3.9), (4.3, -3.14, 3.62)], r=0.03), tube([(-8.2, -7.25, 6.3), (-5.2, -6.0, 5.2), (-1.8, -4.5, 4.45), (1.6, -3.4, 3.95), (4.3, -3.0, 3.66)], r=0.03)]
+  | unwrap() | mat("wire_dark", color=(0.14, 0.14, 0.14), roughness=0.6)

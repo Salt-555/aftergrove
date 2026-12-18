@@ -1,0 +1,6 @@
+# Glyph font test — isolate text3d default font at large size to check "A" vs "8"
+units("m")
+t_gas = text3d("GAS", height=1.0, depth=0.1) | rot(90, 0, 0) | move(0, 0, 2.0)
+  | mat("red", color=(0.66, 0.22, 0.15))
+t_190 = text3d("190", height=1.0, depth=0.1) | rot(90, 0, 0) | move(0, 0, 0.5)
+  | mat("red", color=(0.66, 0.22, 0.15))

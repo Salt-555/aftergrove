@@ -1,0 +1,55 @@
+# probe_patterns.sculta — pattern verification for the fortified-garage build.
+# One eval to settle: pipe tires, sandbag ellipsoids, thread coil, tube wire,
+# sheet tarp, extrude2d barrier, arc_tube, gear, alpha mat, scale op, def macro.
+units("m")
+
+# 1. tire = pipe lying flat (axis z default = tire flat on ground); stack of 3
+tire = pipe(0.36, 0.16, 0.26) | mat("tire_black", color=(0.12, 0.12, 0.12), roughness=0.95)
+tire_stack = [tire | move(0, 0, 0.13 + i * 0.26) for i in range(3)]
+
+# 2. sandbag = scaled sphere ellipsoid; def macro + comprehension row
+def bag(x, y, z) = sphere(0.3, segs=8, rings=5) | scale(1.45, 0.85, 0.7)
+    | mat("sandbag_tan", color=(0.6, 0.53, 0.38), roughness=0.95) | move(x, y, z)
+bag_row = [bag(3 + i * 0.78, (i % 2) * 0.34, 0.21) for i in range(4)]
+
+# 3. barbed-wire coil = tube helix (thread() needs a taper; tube helix is constant-r)
+coil_pts = [(0.28 * cos(i * 2 * pi / 6), 0.28 * sin(i * 2 * pi / 6), i * 0.09 / 6)
+            for i in range(37)]
+coil = tube(coil_pts, r=0.022) | mat("metal_rust", color=(0.5, 0.28, 0.16)) | move(7, 0, 0.31)
+
+# 4. tube = sagging power line (3-point catenary approximation)
+wire = tube([(0, 5, 3.4), (1.3, 5, 2.9), (2.6, 5, 3.4)], r=0.025)
+  | mat("wire_dark", color=(0.15, 0.15, 0.15))
+
+# 5. sheet = tarp quad as 2 stitched rows of points (ruled surface + thickness)
+tarp = sheet([[(4, 5, 2.3), (6.6, 5, 1.95)], [(4, 7.4, 2.0), (6.6, 7.4, 2.35)]], t=0.03)
+  | mat("tarp_blue", color=(0.3, 0.36, 0.48), roughness=0.9)
+
+# 6. icosphere = rubble chunk (subdiv 0 = 20 faces)
+rubble = [icosphere(0.22, 0) | mat("concrete_chunk", color=(0.5, 0.48, 0.44))
+          | move(8 + i * 0.55, 5 + (i % 2) * 0.4, 0.16) for i in range(3)]
+
+# 7. cone = satellite dish (shallow truncated cone, tilted)
+dish = cone(0.45, 0.1, 0.2) | rot(25, 0, 0) | mat("metal_gray", color=(0.42, 0.44, 0.45)) | move(10, 5, 1.6)
+
+# 8. gear (mechanical clutter candidate)
+gear_part = gear(12) | mat("metal_rust", color=(0.5, 0.28, 0.16)) | move(12, 0, 0.1)
+
+# 9. alpha material (greenhouse glazing candidate)
+glass = box(1.2, 1.2, 0.05) | mat("gh_glass", color=(0.6, 0.7, 0.65), alpha=0.25) | move(12, 5, 0.6)
+
+# 10. turbine blades: blade up from origin, rot about world Y, then move to hub
+blade = box(0.13, 0.05, 1.35) | move(0, 0, 0.72)
+blades = [blade | rot(0, 120 * i, 0) | mat("blade_white", color=(0.7, 0.68, 0.62)) | move(12, 8, 2.4) for i in range(3)]
+
+# 11. arc_tube (pipe bend / rebar arch)
+arch = arc_tube(center=(0, 9, 0), rx=0.5, rz=0.5, start=0, end=180, r=0.05)
+  | mat("metal_rust", color=(0.5, 0.28, 0.16))
+
+# 12. extrude2d jersey barrier (trapezoid profile in XY, length along Z 0..0.9)
+barrier = extrude2d([(-0.32, 0), (0.32, 0), (0.14, 0.82), (-0.14, 0.82)], 0, 0.9)
+  | mat("concrete_chunk", color=(0.5, 0.48, 0.44)) | move(3, 9, 0)
+
+# 13. rand() determinism check — two scatter points, fixed seed
+scatter = [box(0.3, 0.3, 0.3) | move(6 + rand(i, 7) * 2, 8 + rand(i, 13) * 2, 0.15) for i in range(2)]
+  | mat("wood_dark", color=(0.32, 0.24, 0.16))

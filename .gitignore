@@ -21,6 +21,17 @@ node_modules/
 # see plans/INTAKE.md for the copy command after a fresh clone)
 assets/models/*.glb
 
+# Sculta eval outputs + render previews (regenerable from the tracked
+# .sculta sources: `sculta eval --scene --out X.glb --render X.png`)
+tools/sculta/*.glb
+tools/sculta/*.png
+
+# QA survey/gameplay screenshots (regenerable via the shot harness)
+town-*.png
+
+# Stale pre-wave backups (shipped state lives in git history)
+*.bak-*
+
 # Playwright / test artifacts
 test-results/
 playwright-report/

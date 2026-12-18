@@ -1,0 +1,222 @@
+# store_sculta.sculta — SAL'S GENERAL STORE
+# Two-story corner store for Aftergrove. Z-up, metres. FRONT = -Y (camera side).
+# Footprint x -4.8..4.8, y -4.5..4.5 (9.6 x 9.0). Ground floor to z=3.2,
+# upper story to z=5.8, parapet to 6.2, roof sign frame to ~6.8.
+# PLACEMENT LAW: rot() pivots on WORLD ORIGIN — build at origin, rot, then move.
+# Every part ends | unwrap() | mat('...'). Overlap >= 0.02; no shared top-z.
+# Palette (garage reuse): concrete_pad/concrete_chunk .5/.48/.44 | walls_stucco
+# .58/.54/.46 | walls_wood .45/.34/.24 | wood_dark .3/.22/.14 | metal_gray
+# .43/.45/.46 m.3 | metal_rust .47/.26/.14 m.28 | metal_rust_dark .33/.17/.1
+# trim_red .5/.17/.12 | glow_warm em2.2 | glass_dark | sign_white | tarp_canvas
+# wire_dark | drum_rust | drum_blue | dead_plant | roof_tar | interior_dark
+units("m")
+
+# ============================================================ SITE
+pad = box(11.2, 10.4, 0.16, at=(0, -0.5, -0.04))
+  | unwrap() | mat("concrete_pad", color=(0.5, 0.48, 0.44), roughness=0.95)
+
+# foundation skirt around the wall base; door opening cut through it
+foundation_trim = box(9.84, 9.24, 0.26, at=(0, 0, 0.11))
+  | cut(box(1.9, 1.0, 2.5), at=[(0, -4.5, 1.25)])
+  | unwrap() | mat("concrete_chunk", color=(0.5, 0.48, 0.44), roughness=0.95)
+
+# ============================================================ SHELL
+# cutters overshoot into void: door y -5.0..-4.0, display windows, 3 upper,
+# one side window on -X (the side the yaw-45 iso camera sees)
+store_walls = box(9.6, 9, 5.8, at=(0, 0, 2.9))
+  | cut(box(1.9, 1.0, 2.5), at=[(0, -4.5, 1.25)])
+  | cut(box(2.2, 1.0, 1.6), at=[(-2.9, -4.5, 1.7), (2.9, -4.5, 1.7)])
+  | cut(box(1.1, 1.0, 1.2), at=[(-2.9, -4.5, 4.4), (0, -4.5, 4.4), (2.9, -4.5, 4.4)])
+  | cut(box(1.0, 1.2, 1.3), at=[(-4.8, 0.5, 1.8)])
+  | unwrap() | mat("walls_stucco", color=(0.58, 0.54, 0.46), roughness=0.92)
+
+store_roof = box(9.7, 9.1, 0.14, at=(0, 0, 5.83))
+  | unwrap() | mat("roof_tar", color=(0.25, 0.24, 0.22), roughness=0.95)
+
+store_parapet = [box(9.7, 0.14, 0.4, at=(0, -4.43, 6.0)), box(9.7, 0.14, 0.4, at=(0, 4.43, 6.0)), box(0.14, 9.0, 0.4, at=(-4.73, 0, 6.0)), box(0.14, 9.0, 0.4, at=(4.73, 0, 6.0))]
+  | unwrap() | mat("walls_stucco", color=(0.58, 0.54, 0.46), roughness=0.92)
+
+# roof clutter (simple massing up top)
+roof_tank = cyl(0.5, 0.94, segs=10, at=(-2.5, -1.5, 6.25))
+  | unwrap() | mat("metal_rust", color=(0.47, 0.26, 0.14), roughness=0.82, metallic=0.28)
+
+roof_vent = box(0.9, 0.7, 0.5, at=(2.4, 1.8, 6.1))
+  | unwrap() | mat("metal_gray", color=(0.43, 0.45, 0.46), roughness=0.7, metallic=0.3)
+
+roof_pipe = [cyl(0.07, 0.75, segs=6, at=(-2.2, 2.2, 6.2)), cone(0.12, 0.03, 0.12, segs=6, at=(-2.2, 2.2, 6.61))]
+  | unwrap() | mat("metal_rust_dark", color=(0.33, 0.17, 0.1), roughness=0.85)
+
+# ============================================================ STOREFRONT (-Y)
+# wood plank base panel, door opening cut through; ribs above it
+storefront_base = box(9.5, 0.06, 0.66, at=(0, -4.51, 0.55))
+  | cut(box(1.9, 1.0, 2.5), at=[(0, -4.5, 1.25)])
+  | unwrap() | mat("walls_wood", color=(0.45, 0.34, 0.24), roughness=0.9)
+
+# vertical plank ribs skip door (x -0.95..0.95) and windows (x +-1.8..4.0)
+storefront_ribs = [box(0.09, 0.08, 3.1, at=(x, -4.52, 1.65)) for x in (-4.6, -4.3, -1.6, -1.3, -1.05, 1.05, 1.3, 1.6, 4.3, 4.6)]
+  | unwrap() | mat("walls_wood", color=(0.45, 0.34, 0.24), roughness=0.9)
+
+# floor-line band between stories (red trim, bold read at 640x360)
+floor_band = [box(9.76, 0.1, 0.2, at=(0, -4.52, 3.25)), box(9.76, 0.1, 0.2, at=(0, 4.52, 3.25)), box(0.1, 9.1, 0.2, at=(-4.82, 0, 3.25)), box(0.1, 9.1, 0.2, at=(4.82, 0, 3.25))]
+  | unwrap() | mat("trim_red", color=(0.5, 0.17, 0.12), roughness=0.7)
+
+# ============================================================ ENTRY (recessed double door)
+door_frame = [box(0.12, 0.14, 2.5, at=(-1.03, -4.53, 1.25)), box(0.12, 0.14, 2.5, at=(1.03, -4.53, 1.25)), box(2.3, 0.14, 0.14, at=(0, -4.53, 2.6))]
+  | unwrap() | mat("wood_dark", color=(0.3, 0.22, 0.14), roughness=0.9)
+
+# dark interior slab at BACK of recess (recess back y=-4.0)
+door_recess_dark = box(1.84, 0.12, 2.44, at=(0, -4.0, 1.25))
+  | unwrap() | mat("interior_dark", color=(0.09, 0.08, 0.08), roughness=1.0)
+
+store_doors = [box(0.88, 0.08, 2.34, at=(-0.45, -4.08, 1.17)), box(0.88, 0.08, 2.34, at=(0.45, -4.08, 1.17))]
+  | unwrap() | mat("wood_dark", color=(0.3, 0.22, 0.14), roughness=0.9)
+
+door_glass = [box(0.5, 0.08, 0.95, at=(-0.45, -4.11, 1.55)), box(0.5, 0.08, 0.95, at=(0.45, -4.11, 1.55))]
+  | unwrap() | mat("glass_dark", color=(0.13, 0.17, 0.19), roughness=0.4)
+
+door_pulls = [box(0.04, 0.08, 0.55, at=(-0.09, -4.12, 1.15)), box(0.04, 0.08, 0.55, at=(0.09, -4.12, 1.15))]
+  | unwrap() | mat("metal_gray", color=(0.43, 0.45, 0.46), roughness=0.7, metallic=0.3)
+
+# warm transom glow over the doors, set into the recess head
+door_transom = box(1.7, 0.1, 0.14, at=(0, -4.06, 2.39))
+  | unwrap() | mat("glow_warm", color=(1.0, 0.85, 0.55), emissive=(1.0, 0.82, 0.5), emissive_strength=2.2)
+
+door_step = box(2.2, 0.55, 0.14, at=(0, -4.74, 0.07))
+  | unwrap() | mat("concrete_chunk", color=(0.5, 0.48, 0.44), roughness=0.95)
+
+door_mat = box(1.6, 0.4, 0.08, at=(0, -4.74, 0.16))
+  | unwrap() | mat("interior_dark", color=(0.09, 0.08, 0.08), roughness=1.0)
+
+# ============================================================ DISPLAY WINDOWS (ground floor)
+display_window_glow = [box(2.1, 0.08, 1.5, at=(-2.9, -4.02, 1.7)), box(2.1, 0.08, 1.5, at=(2.9, -4.02, 1.7))]
+  | unwrap() | mat("glow_warm", color=(1.0, 0.85, 0.55), emissive=(1.0, 0.82, 0.5), emissive_strength=2.2)
+
+# dark mullion frames: top/bottom/side members + cross bars
+display_window_frames = [box(2.36, 0.08, 0.1, at=(-2.9, -4.49, 2.51)), box(2.36, 0.08, 0.1, at=(-2.9, -4.49, 0.89)), box(0.1, 0.08, 1.76, at=(-4.02, -4.49, 1.7)), box(0.1, 0.08, 1.76, at=(-1.78, -4.49, 1.7)), box(0.06, 0.07, 1.6, at=(-2.9, -4.44, 1.7)), box(2.2, 0.07, 0.06, at=(-2.9, -4.44, 1.7)), box(2.36, 0.08, 0.1, at=(2.9, -4.49, 2.51)), box(2.36, 0.08, 0.1, at=(2.9, -4.49, 0.89)), box(0.1, 0.08, 1.76, at=(1.78, -4.49, 1.7)), box(0.1, 0.08, 1.76, at=(4.02, -4.49, 1.7)), box(0.06, 0.07, 1.6, at=(2.9, -4.44, 1.7)), box(2.2, 0.07, 0.06, at=(2.9, -4.44, 1.7))]
+  | unwrap() | mat("wood_dark", color=(0.3, 0.22, 0.14), roughness=0.9)
+
+# ============================================================ UPPER WINDOWS
+upper_window_glow = [box(1.0, 0.08, 1.1, at=(-2.9, -4.02, 4.4)), box(1.0, 0.08, 1.1, at=(2.9, -4.02, 4.4))]
+  | unwrap() | mat("glow_warm", color=(1.0, 0.85, 0.55), emissive=(1.0, 0.82, 0.5), emissive_strength=2.2)
+
+# glazing bars on the two lit upper windows (anchored into the sills)
+upper_window_bars = [box(0.06, 0.07, 1.22, at=(-2.9, -4.45, 4.36)), box(1.04, 0.07, 0.06, at=(-2.9, -4.45, 4.4)), box(0.06, 0.07, 1.22, at=(2.9, -4.45, 4.36)), box(1.04, 0.07, 0.06, at=(2.9, -4.45, 4.4))]
+  | unwrap() | mat("wood_dark", color=(0.3, 0.22, 0.14), roughness=0.9)
+
+# concrete sills under all three upper windows + the side window
+upper_window_sills = [box(1.3, 0.16, 0.12, at=(-2.9, -4.53, 3.77)), box(1.3, 0.16, 0.12, at=(0, -4.53, 3.77)), box(1.3, 0.16, 0.12, at=(2.9, -4.53, 3.77)), box(0.16, 1.3, 0.12, at=(-4.83, 0.5, 1.11))]
+  | unwrap() | mat("concrete_chunk", color=(0.5, 0.48, 0.44), roughness=0.95)
+
+# middle upper window boarded with planks (one tilted)
+boarded_window_planks = [box(1.3, 0.08, 0.22, at=(0, -4.51, 3.92)), box(1.3, 0.08, 0.22, at=(0, -4.51, 4.22)), box(1.3, 0.08, 0.22, at=(0, -4.51, 4.52)), box(1.25, 0.08, 0.2) | rot(0, 5, 0) | move(0, -4.51, 4.82)]
+  | unwrap() | mat("wood_dark", color=(0.3, 0.22, 0.14), roughness=0.9)
+
+# flower boxes with dead plants under the two lit upper windows
+window_boxes = [box(1.2, 0.32, 0.28, at=(-2.9, -4.64, 3.58)), box(1.2, 0.32, 0.28, at=(2.9, -4.64, 3.58))]
+  | unwrap() | mat("walls_wood", color=(0.45, 0.34, 0.24), roughness=0.9)
+
+window_box_plants = [icosphere(0.12, subdiv=0, at=(-3.2, -4.66, 3.8)), icosphere(0.1, subdiv=0, at=(-2.6, -4.62, 3.76)), icosphere(0.12, subdiv=0, at=(2.6, -4.66, 3.8)), icosphere(0.1, subdiv=0, at=(3.2, -4.62, 3.76))]
+  | unwrap() | mat("dead_plant", color=(0.45, 0.37, 0.19), roughness=0.95)
+
+# ============================================================ ROOFLINE SIGN (STORE)
+# board spans the facade under the parapet; frame posts + rail reach z 6.8
+store_sign_board = box(5.6, 0.2, 1.0, at=(0, -4.52, 5.6))
+  | add(box(0.12, 0.12, 0.75), at=[(-2.9, -4.52, 6.42), (2.9, -4.52, 6.42)])
+  | add(box(6.04, 0.12, 0.12), at=[(0, -4.52, 6.74)])
+  | unwrap() | mat("metal_rust_dark", color=(0.33, 0.17, 0.1), roughness=0.85)
+
+# text3d: x/z-centered on move point, extrudes -Y. Board front face y=-4.62.
+store_sign_text = text3d("STORE", height=0.6, depth=0.07)
+  | rot(90, 0, 0) | move(0, -4.6, 5.6)
+  | unwrap() | mat("sign_white", color=(0.68, 0.65, 0.57), roughness=0.8)
+
+# ============================================================ AWNING + STRING LIGHTS
+# sagging canvas over the sidewalk: wall row -> mid sag -> outer edge
+awning_tarp = sheet([[(-4.3, -4.48, 2.95), (0, -4.48, 2.95), (4.3, -4.48, 2.95)], [(-4.3, -5.1, 2.76), (0, -5.1, 2.64), (4.3, -5.1, 2.76)], [(-4.3, -5.7, 2.52), (0, -5.7, 2.42), (4.3, -5.7, 2.52)]], t=0.035)
+  | unwrap() | mat("tarp_canvas", color=(0.62, 0.56, 0.42), roughness=0.92)
+
+awning_poles = [cyl(0.05, 2.58, segs=8, at=(-4.1, -5.65, 1.29)), cyl(0.05, 2.58, segs=8, at=(4.1, -5.65, 1.29))]
+  | unwrap() | mat("metal_rust", color=(0.47, 0.26, 0.14), roughness=0.82, metallic=0.28)
+
+# string lights: awning left pole -> sagging span -> front corner pole
+corner_pole = cyl(0.06, 2.8, segs=8, at=(5.0, -5.4, 1.42))
+  | unwrap() | mat("wood_dark", color=(0.3, 0.22, 0.14), roughness=0.9)
+
+string_wire = tube([(-4.1, -5.65, 2.4), (-1.5, -5.58, 2.18), (1.5, -5.55, 2.06), (5.0, -5.4, 2.6)], r=0.028)
+  | unwrap() | mat("wire_dark", color=(0.14, 0.14, 0.14), roughness=0.6)
+
+string_bulbs = [sphere(0.042, segs=6, rings=4, at=(x, y, z)) for (x, y, z) in ((-1.5, -5.58, 2.13), (0.0, -5.56, 2.07), (1.5, -5.55, 2.01))]
+  | unwrap() | mat("glow_warm", color=(1.0, 0.85, 0.55), emissive=(1.0, 0.82, 0.5), emissive_strength=2.2)
+
+# ============================================================ SIDE (-X): utilities + clutter
+side_downspout = [cyl(0.05, 5.3, segs=8, at=(-4.83, -4.1, 3.15)), cyl(0.05, 0.7, segs=8) | rot(0, 55, 0) | move(-5.12, -4.1, 0.3)]
+  | unwrap() | mat("metal_gray", color=(0.43, 0.45, 0.46), roughness=0.7, metallic=0.3)
+
+rain_barrel = cyl(0.3, 0.92, segs=10, at=(-5.35, -4.1, 0.48))
+  | unwrap() | mat("drum_blue", color=(0.26, 0.33, 0.42), roughness=0.8, metallic=0.2)
+
+side_conduit_meter = [cyl(0.035, 5.2, segs=6, at=(-4.81, 2.5, 2.8)), box(0.16, 0.34, 0.44, at=(-4.85, 2.5, 1.5)), box(0.12, 0.2, 0.26, at=(-4.84, 2.5, 3.4))]
+  | unwrap() | mat("metal_gray", color=(0.43, 0.45, 0.46), roughness=0.7, metallic=0.3)
+
+side_window_glow = box(0.08, 1.1, 1.2, at=(-4.32, 0.5, 1.8))
+  | unwrap() | mat("glow_warm", color=(1.0, 0.85, 0.55), emissive=(1.0, 0.82, 0.5), emissive_strength=2.2)
+
+posted_notices = [box(0.06, 0.4, 0.5, at=(-4.81, -1.5, 1.6)), box(0.06, 0.4, 0.5) | rot(0, 0, 3) | move(-4.81, -0.9, 1.55)]
+  | unwrap() | mat("sign_white", color=(0.68, 0.65, 0.57), roughness=0.8)
+
+side_crates = [box(0.65, 0.65, 0.55) | rot(0, 0, 7) | move(-5.0, -2.2, 0.29), box(0.58, 0.58, 0.5) | rot(0, 0, -9) | move(-4.98, -2.16, 0.79), box(0.5, 0.5, 0.45) | rot(0, 0, 15) | move(-4.97, -2.78, 0.24)]
+  | unwrap() | mat("wood_dark", color=(0.3, 0.22, 0.14), roughness=0.9)
+
+side_drums = [cyl(0.29, 0.88, segs=10, at=(-5.15, -1.0, 0.46)), cyl(0.29, 0.88, segs=10, at=(-5.05, -0.2, 0.46))]
+  | unwrap() | mat("drum_rust", color=(0.48, 0.24, 0.12), roughness=0.82, metallic=0.25)
+
+# ============================================================ FRONT YARD
+# sandwich board: two angled panels + white face board
+sandwich_sign_boards = [box(0.55, 0.04, 0.85) | rot(-13, 0, 0) | move(1.6, -5.47, 0.43), box(0.55, 0.04, 0.85) | rot(13, 0, 0) | move(1.6, -5.27, 0.43)]
+  | unwrap() | mat("wood_dark", color=(0.3, 0.22, 0.14), roughness=0.9)
+
+sandwich_sign_face = box(0.46, 0.05, 0.6) | rot(-13, 0, 0) | move(1.6, -5.49, 0.44)
+  | unwrap() | mat("sign_white", color=(0.68, 0.65, 0.57), roughness=0.8)
+
+yard_pallet = box(1.6, 1.2, 0.08, at=(3.9, -5.05, 0.06))
+  | unwrap() | mat("wood_dark", color=(0.3, 0.22, 0.14), roughness=0.9)
+
+yard_crates = [box(0.65, 0.65, 0.55) | rot(0, 0, 6) | move(3.8, -5.0, 0.33), box(0.58, 0.58, 0.5) | rot(0, 0, -8) | move(3.76, -4.96, 0.83), box(0.5, 0.5, 0.45) | rot(0, 0, 16) | move(4.5, -5.2, 0.24)]
+  | unwrap() | mat("wood_dark", color=(0.3, 0.22, 0.14), roughness=0.9)
+
+yard_barrel = cyl(0.29, 0.88, segs=10, at=(2.7, -5.2, 0.46))
+  | unwrap() | mat("drum_rust", color=(0.48, 0.24, 0.12), roughness=0.82, metallic=0.25)
+
+burn_barrel = cyl(0.31, 0.9, segs=10, at=(-3.2, -5.25, 0.47))
+  | unwrap() | mat("metal_rust_dark", color=(0.33, 0.17, 0.1), roughness=0.85)
+
+burn_flame = cone(0.18, 0.04, 0.45, segs=7, at=(-3.2, -5.25, 1.08))
+  | unwrap() | mat("flame_orange", color=(1.0, 0.45, 0.08), emissive=(1.0, 0.45, 0.08), emissive_strength=2.0)
+
+front_planters = [box(0.5, 0.4, 0.35, at=(-1.55, -4.9, 0.19)), box(0.5, 0.4, 0.35, at=(1.55, -4.9, 0.19))]
+  | unwrap() | mat("walls_wood", color=(0.45, 0.34, 0.24), roughness=0.9)
+
+front_plants = [icosphere(0.16, subdiv=0, at=(-1.7, -4.92, 0.42)), icosphere(0.11, subdiv=0, at=(-1.4, -4.86, 0.38)), icosphere(0.16, subdiv=0, at=(1.7, -4.92, 0.42)), icosphere(0.11, subdiv=0, at=(1.4, -4.86, 0.38))]
+  | unwrap() | mat("dead_plant", color=(0.45, 0.37, 0.19), roughness=0.95)
+
+mailbox_post = cyl(0.05, 1.0, segs=6, at=(5.4, -5.58, 0.52))
+  | unwrap() | mat("wood_dark", color=(0.3, 0.22, 0.14), roughness=0.9)
+
+mailbox_box = box(0.35, 0.22, 0.26, at=(5.4, -5.58, 1.13))
+  | unwrap() | mat("trim_red", color=(0.5, 0.17, 0.12), roughness=0.7)
+
+stump = cyl(0.32, 0.42, segs=8, at=(-4.55, -5.15, 0.23))
+  | unwrap() | mat("wood_dark", color=(0.3, 0.22, 0.14), roughness=0.9)
+
+dead_shrub = icosphere(0.28, subdiv=0, at=(5.1, -4.7, 0.3))
+  | unwrap() | mat("dead_plant", color=(0.45, 0.37, 0.19), roughness=0.95)
+
+yard_rubble = [icosphere(0.09 + rand(i, 5) * 0.07, subdiv=0, at=(-5.3 + rand(i, 3) * 0.5, -3.7 + rand(i, 7) * 0.6, 0.05 + rand(i, 11) * 0.03)) for i in range(3)]
+  | unwrap() | mat("concrete_chunk", color=(0.5, 0.48, 0.44), roughness=0.95)
+
+# ============================================================ BACK (+Y): simple massing + a few details
+back_door = box(1.0, 0.1, 2.1, at=(1.6, 4.53, 1.07))
+  | unwrap() | mat("wood_dark", color=(0.3, 0.22, 0.14), roughness=0.9)
+
+back_vents = [box(0.6, 0.1, 0.5, at=(-2.2, 4.53, 2.7)), box(0.6, 0.1, 0.5, at=(2.6, 4.53, 2.4))]
+  | unwrap() | mat("metal_gray", color=(0.43, 0.45, 0.46), roughness=0.7, metallic=0.3)
