@@ -1,0 +1,106 @@
+# Aftergrove schoolhouse — single-story adobe school, flat roof + bell cupola.
+# Z-up, metres. Front facade (doors, porch, sign) faces -Y toward the schoolyard.
+# Budget: X<=16.5, Y<=12.5, height<=7.5 from z=-0.12.
+units("m")
+
+# --- foundation pad: covers whole footprint incl. porch and steps,
+#     0.1 margin past the steps' front edge, inset from the roof sides
+pad = box(13.4, 11.75, 0.22, at=(0, -1.375, -0.01))
+  | mat("concrete", color=(0.55, 0.52, 0.46), roughness=0.9)
+
+# --- main adobe block 13.0 x 8.6 x 3.3; walls start z=+0.07 (sunk 0.03 into pad)
+#     door recess cut into the -Y front face
+walls = box(13.0, 8.6, 3.3, at=(0, 0, 1.72))
+  | cut(box(2.0, 0.5, 2.5), at=[(0, -4.3, 1.25)])
+  | mat("walls_adobe", color=(0.85, 0.77, 0.61), roughness=0.9)
+
+# --- flat roof slab, 0.15 overhang all round, bottom sunk 0.06 into wall tops
+roof = box(13.6, 9.2, 0.22, at=(0, 0, 3.42))
+  | mat("roof_concrete", color=(0.55, 0.52, 0.46), roughness=0.9)
+
+# --- parapet rim: band inset from roof edge, bottom sunk 0.08 into slab
+parapet = box(13.4, 9.0, 0.34, at=(0, 0, 3.62))
+  | cut(box(12.9, 8.5, 0.6), at=[(0, 0, 3.62)])
+  | mat("parapet_adobe", color=(0.85, 0.77, 0.61), roughness=0.9)
+
+# --- porch deck: planks, back edge sunk into the recess/wall, deep enough
+#     that the doors stand fully supported on it
+porch = box(5.0, 2.18, 0.32, at=(0, -5.21, 0.18))
+  | mat("porch_planks", color=(0.42, 0.31, 0.19), roughness=0.9)
+
+# --- two wood posts, sunk 0.04 into deck, 0.04 into awning underside
+posts = box(0.18, 0.18, 2.74, at=(-2.2, -6.05, 1.67))
+  | add(box(0.18, 0.18, 2.74), at=[(2.2, -6.05, 1.67)])
+  | mat("posts_wood", color=(0.35, 0.26, 0.16), roughness=0.9)
+
+# --- flat awning over the porch, back edge sunk 0.20 into the wall face
+awning = box(5.4, 2.5, 0.14, at=(0, -5.35, 3.07))
+  | mat("awning_red", color=(0.66, 0.23, 0.20), roughness=0.9)
+
+# --- two steps down to grade in front of the porch
+steps = box(3.0, 0.6, 0.24, at=(0, -6.55, 0.14))
+  | add(box(3.0, 0.6, 0.16), at=[(0, -6.85, 0.10)])
+  | mat("steps_concrete", color=(0.55, 0.52, 0.46), roughness=0.9)
+
+# --- dark_wood double doors, 1.6 m total, standing in the wall recess on the deck
+doors = box(0.78, 0.14, 2.16, at=(-0.41, -4.17, 1.38))
+  | add(box(0.78, 0.14, 2.16), at=[(0.41, -4.17, 1.38)])
+  | mat("doors_dark", color=(0.32, 0.24, 0.15), roughness=0.9)
+
+# --- glass lights on the door leaves, sunk 0.03 into the door faces
+door_glass = box(0.44, 0.08, 0.80, at=(-0.41, -4.25, 1.75))
+  | add(box(0.44, 0.08, 0.80), at=[(0.41, -4.25, 1.75)])
+  | mat("glass_dark", color=(0.22, 0.27, 0.33), roughness=0.5)
+
+# --- windows: glass_dark boxes sunk 0.03 into the wall faces
+win_front = box(1.0, 0.10, 1.2, at=(-4.6, -4.32, 1.9))
+  | add(box(1.0, 0.10, 1.2), at=[(4.6, -4.32, 1.9)])
+  | mat("glass_dark", color=(0.22, 0.27, 0.33), roughness=0.5)
+
+win_back = box(1.0, 0.10, 1.2, at=(-4.2, 4.32, 1.9))
+  | add(box(1.0, 0.10, 1.2), at=[(0, 4.32, 1.9), (4.2, 4.32, 1.9)])
+  | mat("glass_dark", color=(0.22, 0.27, 0.33), roughness=0.5)
+
+win_side = box(0.10, 1.0, 1.2, at=(-6.52, -2.2, 1.9))
+  | add(box(0.10, 1.0, 1.2), at=[(-6.52, 2.2, 1.9), (6.52, -2.2, 1.9), (6.52, 2.2, 1.9)])
+  | mat("glass_dark", color=(0.22, 0.27, 0.33), roughness=0.5)
+
+# --- scavenger rust patches, sheets sunk 0.02 into the wall faces
+rust_front = box(1.3, 0.08, 0.9, at=(4.9, -4.32, 0.75))
+  | mat("rust_patch", color=(0.47, 0.26, 0.14), metallic=0.28, roughness=0.7)
+
+rust_side = box(0.08, 1.5, 1.0, at=(-6.52, 0, 1.05))
+  | mat("rust_patch", color=(0.47, 0.26, 0.14), metallic=0.28, roughness=0.7)
+
+# --- bell cupola: stucco base, 4 wood posts (0.9x0.9 tower), bar, bell, pyramid cap
+cupola_base = box(1.0, 1.0, 0.18, at=(0, -0.8, 3.58))
+  | mat("cupola_base", color=(0.88, 0.85, 0.77), roughness=0.9)
+
+cupola_posts = box(0.12, 0.12, 1.03, at=(0.39, -0.41, 4.145))
+  | add(box(0.12, 0.12, 1.03), at=[(-0.39, -0.41, 4.145), (0.39, -1.19, 4.145), (-0.39, -1.19, 4.145)])
+  | mat("cupola_posts", color=(0.35, 0.26, 0.16), roughness=0.9)
+
+# --- crossbar between the two front cupola posts; bell hangs under it
+bell_bar = box(0.78, 0.10, 0.12, at=(0, -1.19, 4.50))
+  | mat("bell_bar", color=(0.35, 0.26, 0.16), roughness=0.9)
+
+bell = cyl(0.11, 0.40, segs=10, at=(0, -1.16, 4.30))
+  | mat("bell", color=(0.47, 0.26, 0.14), metallic=0.28, roughness=0.7)
+
+# --- pyramid cap: 4-seg cone, base square axis-aligned (rot 45), sunk 0.04
+#     onto the post tops; rot/move AFTER the primitive (at= would rotate about origin)
+cupola_cap = cone(0.75, 0.0, 0.5, segs=4)
+  | rot(0, 0, 45)
+  | move(0, -0.8, 4.87)
+  | mat("cupola_cap", color=(0.18, 0.48, 0.42), roughness=0.9)
+
+# --- SCHOOL sign: dark_wood fascia board on the awning's front edge
+#     (a wall sign above the doors would be hidden by the awning from iso view),
+#     board sunk 0.10 into the awning edge, letters proud 0.05 / sunk 0.03
+sign_plate = box(5.5, 0.12, 0.6, at=(0, -6.56, 2.90))
+  | mat("sign_plate", color=(0.32, 0.24, 0.15), roughness=0.9)
+
+sign_text = text3d("SCHOOL", height=0.45, depth=0.08)
+  | rot(90, 0, 0)
+  | move(0, -6.59, 2.90)
+  | mat("sign_white", color=(0.90, 0.89, 0.86), roughness=0.7)

@@ -1,0 +1,93 @@
+# Aftergrove forge — the blacksmith, metalwork partner of the Rustline Garage.
+# Z-up, metres. Front = open work bay facing -Y. Boxy, flat mat() colors.
+units("m")
+
+# --- foundation pad (whole lot footprint, sinks below grade)
+pad = box(6.4, 6.5, 0.22, at=(0, -0.05, -0.01))
+  | mat("concrete", color=(0.55, 0.52, 0.46), roughness=0.9)
+
+# --- three walls: concrete back + plank sides, open front at -Y
+wall_back = box(5.5, 0.3, 3.2, at=(0, 2.1, 1.67))
+  | mat("concrete", color=(0.55, 0.52, 0.46), roughness=0.9)
+
+wall_sides = box(0.3, 4.4, 3.18, at=(2.85, 0, 1.67))
+  | add(box(0.3, 4.4, 3.18), at=[(-2.85, 0, 1.67)])
+  | mat("planks", color=(0.42, 0.31, 0.19), roughness=0.9)
+
+# --- flat roof slab, sunk into the wall tops
+roof = box(6.6, 5.1, 0.25, at=(0, 0, 3.295))
+  | mat("planks", color=(0.42, 0.31, 0.19), roughness=0.9)
+
+# --- two front corner posts + heavy header beam (sign goes here)
+posts = box(0.26, 0.36, 2.77, at=(2.84, -2.30, 1.445))
+  | add(box(0.26, 0.36, 2.77), at=[(-2.84, -2.30, 1.445)])
+  | mat("dark_wood", color=(0.32, 0.24, 0.15), roughness=0.9)
+
+header = box(6.3, 0.44, 0.5, at=(0, -2.30, 3.04))
+  | mat("wood", color=(0.35, 0.26, 0.16), roughness=0.9)
+
+# --- FORGE sign: white letters on a dark_wood plate, on the header face
+sign_plate = box(2.4, 0.1, 0.44, at=(0, -2.55, 3.04))
+  | mat("dark_wood", color=(0.32, 0.24, 0.15), roughness=0.9)
+
+sign_text = text3d("FORGE", height=0.35, depth=0.05)
+  | rot(90, 0, 0) | move(0, -2.60, 3.04)
+  | mat("sign_white", color=(0.90, 0.89, 0.86), roughness=0.9)
+
+# --- chimney outside the back wall: concrete shaft, rust band, wider cap
+chimney = box(1.0, 1.0, 6.25, at=(1.6, 2.65, 3.175))
+  | mat("concrete", color=(0.55, 0.52, 0.46), roughness=0.9)
+
+chimney_band = box(1.14, 1.14, 0.28, at=(1.6, 2.65, 5.55))
+  | mat("rust", color=(0.47, 0.26, 0.14), metallic=0.28, roughness=0.7)
+
+chimney_cap = box(1.3, 1.3, 0.22, at=(1.6, 2.65, 6.36))
+  | mat("rust", color=(0.47, 0.26, 0.14), metallic=0.28, roughness=0.7)
+
+# --- concrete wainscot band on the plank side walls (stone read)
+wainscot = box(0.34, 4.3, 0.9, at=(2.85, 0, 0.50))
+  | add(box(0.34, 4.3, 0.9), at=[(-2.85, 0, 0.50)])
+  | mat("concrete", color=(0.55, 0.52, 0.46), roughness=0.9)
+
+# --- forge hearth against the back wall: concrete base, sunk into it
+hearth_base = box(2.0, 1.0, 0.9, at=(-1.3, 1.5, 0.53))
+  | mat("concrete", color=(0.55, 0.52, 0.46), roughness=0.9)
+
+# --- rust firebox on the base, coals strip inset in its front face
+firebox = box(1.2, 0.7, 0.5, at=(-1.3, 1.5, 1.18))
+  | mat("rust", color=(0.47, 0.26, 0.14), metallic=0.28, roughness=0.7)
+
+coals = box(0.6, 0.08, 0.25, at=(-1.3, 1.14, 1.18))
+  | mat("coals", color=(0.85, 0.40, 0.12), roughness=0.9)
+
+# --- rust hood: two stacked shrinking boxes rising into the roof
+hood_lo = box(0.9, 0.6, 0.8, at=(-1.3, 1.5, 1.78))
+  | mat("rust", color=(0.47, 0.26, 0.14), metallic=0.28, roughness=0.7)
+
+hood_hi = box(0.55, 0.4, 1.07, at=(-1.3, 1.5, 2.675))
+  | mat("rust", color=(0.47, 0.26, 0.14), metallic=0.28, roughness=0.7)
+
+# --- anvil stump + anvil, out front left of the bay
+stump = cyl(0.3, 0.7, segs=12, at=(-1.9, -2.95, 0.42))
+  | mat("wood", color=(0.35, 0.26, 0.16), roughness=0.9)
+
+anvil = box(0.7, 0.35, 0.25, at=(-1.9, -2.95, 0.845))
+  | mat("dark_wood", color=(0.32, 0.24, 0.15), roughness=0.9)
+
+# --- quench barrel with two rust bands, out front right of the bay
+barrel = cyl(0.4, 0.9, segs=12, at=(1.9, -2.90, 0.52))
+  | mat("wood", color=(0.35, 0.26, 0.16), roughness=0.9)
+
+barrel_bands = cyl(0.44, 0.12, segs=12, at=(1.9, -2.90, 0.30))
+  | add(cyl(0.44, 0.12, segs=12), at=[(1.9, -2.90, 0.75)])
+  | mat("rust", color=(0.47, 0.26, 0.14), metallic=0.28, roughness=0.7)
+
+# --- scrap pile between stump and barrel
+scrap1 = box(0.5, 0.4, 0.3, at=(0.30, -3.00, 0.22))
+  | mat("rust", color=(0.47, 0.26, 0.14), metallic=0.28, roughness=0.7)
+
+scrap2 = box(0.35, 0.3, 0.25, at=(0.35, -2.97, 0.445))
+  | mat("rust", color=(0.47, 0.26, 0.14), metallic=0.28, roughness=0.7)
+
+scrap3 = box(0.3, 0.3, 0.22, at=(0.85, -3.05, 0.18))
+  | mat("rust", color=(0.47, 0.26, 0.14), metallic=0.28, roughness=0.7)

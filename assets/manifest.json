@@ -221,6 +221,56 @@
         "addedBy": "auto-sync",
         "addedAt": "2026-12-18T01:38:51.327Z"
       }
+    },
+    "model/schoolhouse_sculta": {
+      "kind": "model",
+      "src": "assets/models/schoolhouse_sculta.glb",
+      "format": "glb",
+      "hash": null,
+      "provenance": {
+        "addedBy": "auto-sync",
+        "addedAt": "2026-12-18T02:08:37.741Z"
+      }
+    },
+    "model/woodwork_sculta": {
+      "kind": "model",
+      "src": "assets/models/woodwork_sculta.glb",
+      "format": "glb",
+      "hash": null,
+      "provenance": {
+        "addedBy": "auto-sync",
+        "addedAt": "2026-12-18T02:08:37.741Z"
+      }
+    },
+    "model/clinic_sculta": {
+      "kind": "model",
+      "src": "assets/models/clinic_sculta.glb",
+      "format": "glb",
+      "hash": null,
+      "provenance": {
+        "addedBy": "auto-sync",
+        "addedAt": "2026-12-18T02:08:37.741Z"
+      }
+    },
+    "model/forge_sculta": {
+      "kind": "model",
+      "src": "assets/models/forge_sculta.glb",
+      "format": "glb",
+      "hash": null,
+      "provenance": {
+        "addedBy": "auto-sync",
+        "addedAt": "2026-12-18T02:08:37.741Z"
+      }
+    },
+    "model/cottage_sculta": {
+      "kind": "model",
+      "src": "assets/models/cottage_sculta.glb",
+      "format": "glb",
+      "hash": null,
+      "provenance": {
+        "addedBy": "auto-sync",
+        "addedAt": "2026-12-18T02:08:37.741Z"
+      }
     }
   }
 }

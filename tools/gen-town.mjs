@@ -36,13 +36,13 @@
  * (yMin 0.00, no baked pad) gets a scene foundation pad. Wren: raw feet -0.435
  * x manifest scale 2 -> physics-proxy y=+0.87.
  *
- * ── ENTITY BUDGET (itemized; 394 total, under nextEntityId 600) ─────────────
- *   Spine (75): terrain 1 | floor slab 1 | walls 4 | plaza 1 | roads 4 |
- *     sidewalks 8 | buildings 7 | gas foundation 1 | lot pads 5 | survey
- *     stakes 20 | streetlights 12 | clutter 6 | wren 2 | camera 1 | lights 2.
- *   Infill (122) — per-item record is the INFILL array: 4 plaza stalls x9 = 36 |
- *     water tower x15 | trading post + yard 8+8 | 3 shop row 8x3 = 24 |
- *     workshop + toolshed + yard 5+5+8 | lean-to shack 8 | small shack 5.
+ * ── ENTITY BUDGET (itemized; 336 total, under nextEntityId 600) ─────────────
+ *   Spine (80): terrain 1 | floor slab 1 | walls 4 | plaza 1 | roads 4 |
+ *     sidewalks 8 | buildings 12 (7 street + 5 hero lot fills) | gas foundation 1 |
+ *     lot pads 5 | survey stakes 20 | streetlights 12 | clutter 6 | wren 2 |
+ *     camera 1 | lights 2.
+ *   Infill (59) — per-item record is the INFILL array: 4 plaza stalls x9 = 36 |
+ *     water tower x15 | schoolyard 8.
  *   Wave 1 street life (83) — per-item record is the WAVE1 array: 5 vehicles
  *     x6 = 30 | 7 furniture (2 benches x4, 2 hydrants x2, 2 bins x1, mailbox
  *     x2) = 16 | 4 crossings x5 = 20 | 3 clutter clusters 6+6+5 = 17.
@@ -51,8 +51,11 @@
  *   Wave 3 perimeter wall (64) — per-item record is wave3Rendered: 4 sides x
  *     (2 runs x 7 segments + 1 gate) = 60 | 4 corner piers. Parametric Sculta
  *     kit; the fit is owned by tools/sculta/build-wall-kit.mjs.
- *   Reserved margin: 600 - 394 = 206 numeric ids — wave 4 lot fills (5 sculta
- *     hero builds replacing 71 provisional infill entities, net -66).
+ *   Wave 4 hero lot fills (5) — BUILDINGS tail: schoolhouse | woodwork | clinic |
+ *     forge | cottage. Sculta CSG baked seated (yMin -0.12); bx/bz = glTF-local
+ *     bbox centers so the assert rect is the true world footprint.
+ *   Reserved margin: 600 - 336 = 264 numeric ids — wave 4 removed 63 provisional
+ *     infill entities and added 5 hero builds (net -58).
  */
 import { writeFileSync, mkdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -247,6 +250,16 @@ const BUILDINGS = [
   { id: 'b-bar',    name: 'bar / cantina (Sculta CSG)',    model: 'model/bar_sculta',         x: 5,   z: 55,  rotY: FACE_E, fw: 13.0,  fd: 12.5 },
   // South side of road-e, facing north across the sidewalk.
   { id: 'b-garage', name: 'Rustline Garage (Sculta CSG)',  model: 'model/fortified_garage',   x: 52,  z: 36,  rotY: FACE_N, fw: 17.0,  fd: 15.0 },
+  // ── Wave 4: hero lot fills (Sculta CSG, baked seated at yMin -0.12). ──
+  // bx/bz = the model's glTF-local bbox center, so the assert rect (localRect
+  // branch below) is the TRUE world footprint; (x,z) is the model origin that
+  // lands each bbox center on its lot. School is the exception: its porch front
+  // sits 1.75 m from the yard-l fence (front z -11.65 -> z -18.9).
+  { id: 'b-school',   name: 'schoolhouse (Sculta CSG)', model: 'model/schoolhouse_sculta', x: -20,    z: -18.9,  rotY: FACE_S, fw: 13.6, fd: 11.85, bx: 0,    bz: 1.325,  lot: 'lot-l' },
+  { id: 'b-woodwork', name: 'woodwork (Sculta CSG)',    model: 'model/woodwork_sculta',    x: 49.45,  z: -20.95, rotY: FACE_S, fw: 12.5, fd: 9.3,   bx: 0.55, bz: 0.95,   lot: 'lot-m' },
+  { id: 'b-clinic',   name: 'clinic (Sculta CSG)',      model: 'model/clinic_sculta',      x: 33.325, z: 52,     rotY: FACE_W, fw: 7.1,  fd: 8.45,  bx: 0,    bz: -1.175, lot: 'lot-m2' },
+  { id: 'b-forge',    name: 'forge (Sculta CSG)',       model: 'model/forge_sculta',       x: 55,     z: 55.02,  rotY: FACE_N, fw: 6.6,  fd: 6.64,  bx: 0,    bz: 0.02,   lot: 'lot-s' },
+  { id: 'b-cottage',  name: 'cottage (Sculta CSG)',     model: 'model/cottage_sculta',     x: 3,      z: 33.65,  rotY: FACE_N, fw: 6.5,  fd: 6.1,   bx: 0,    bz: 0.65,   lot: 'lot-xs' },
 ]
 const GARAGE_PARTS = {
   shop_walls: 'stucco', shop_parapet: 'stucco', shop_patches: 'rust_metal', shop_roof: 'rust_metal',
@@ -255,9 +268,11 @@ const GARAGE_PARTS = {
   shack_trim: 'wood_planks', fence_panels: 'wood_planks', chimney: 'rust_metal', gutter: 'rust_metal', downspout: 'rust_metal',
 }
 
-// Empty lots (THIRD). Square pads reserved for future Sculta builds. Future builds
-// face the street (axis-aligned), so with ~1 m clearance/side a build fits up to
-// (s-2) x (s-2). Positions verified clear of the re-seated buildings by the assertion.
+// Lots (THIRD). All five pads are now occupied by the wave-4 hero Sculta builds
+// (BUILDINGS tail); the pads stay as the graded apron under each build and the
+// stakes mark the corners. Builds face the street (axis-aligned), so with ~1 m
+// clearance/side a build fits up to (s-2) x (s-2). Positions verified clear of
+// the re-seated buildings by the assertion.
 const LOTS = [
   { id: 'lot-l',  x: -20,  z: -14, s: 20, cls: 'large',  note: 'max ~18x18' },
   { id: 'lot-m',  x: 50,   z: -20, s: 16, cls: 'medium', note: 'max ~14x14' },
@@ -388,22 +403,9 @@ const INFILL = [
   // ── Water tower: SW industrial cluster beside the gas ──
   { type: 'watertower', id: 'wtower', x: -24, z: 44 },
 
-  // ── Provisional builds on the reserved lots (sized to fit; Sculta-replaceable) ──
-  // lot-l (large): trading post + side yard.
-  { type: 'shack', id: 'post-l', name: 'trading post', x: -20, z: -17.5, rotY: 0, w: 15, d: 9, h: 4.5, wall: 'adobe', roof: 'rust_metal', awning: 'canvas_tan' },
+  // ── Schoolyard for b-school — the only provisional build that survived wave 4.
+  // Every other lot build was replaced by its Sculta hero (see BUILDINGS tail).
   { type: 'yard', id: 'yard-l', x: -20, z: -7, rotY: 0, w: 14, d: 5.5 },
-  // lot-m (medium): a row of three small shops, varied awnings (5 m pitch, no rect overlap).
-  { type: 'shack', id: 'shop-m1', x: 45, z: -20, rotY: 0, w: 4.2, d: 4.5, h: 3.2, wall: 'adobe', roof: 'rust_metal', awning: 'canvas_red' },
-  { type: 'shack', id: 'shop-m2', x: 50, z: -20, rotY: 0, w: 4.2, d: 4.5, h: 3.4, wall: 'stucco', roof: 'rust_metal', awning: 'canvas_teal' },
-  { type: 'shack', id: 'shop-m3', x: 55, z: -20, rotY: 0, w: 4.2, d: 4.5, h: 3.2, wall: 'adobe', roof: 'rust_metal', awning: 'canvas_tan' },
-  // lot-m2 (medium): workshop barn + tool shed + work yard (spread to clear the assert).
-  { type: 'shack', id: 'workshop', name: 'workshop', x: 33, z: 49, rotY: Math.PI, w: 10, d: 7, h: 4.2, wall: 'wood_planks', roof: 'rust_metal' },
-  { type: 'shack', id: 'toolshed', x: 39.5, z: 56, rotY: Math.PI, w: 4, d: 3.5, h: 2.6, wall: 'wood', roof: 'rust' },
-  { type: 'yard', id: 'yard-m2', x: 32, z: 56, rotY: 0, w: 9, d: 4 },
-  // lot-s (small): a shack with a lean-to.
-  { type: 'shack', id: 'shack-s', x: 55, z: 54, rotY: Math.PI, w: 7, d: 6, h: 3, wall: 'adobe', roof: 'rust_metal', awning: 'canvas_tan' },
-  // lot-xs (shack): a small shack.
-  { type: 'shack', id: 'shack-xs', x: 3, z: 33, rotY: Math.PI, w: 6, d: 5, h: 2.8, wall: 'adobe', roof: 'rust' },
 ]
 const infillRendered = INFILL.map((p) => ({ id: p.id, ...renderInfill(p) }))
 
@@ -710,7 +712,14 @@ function assertLayout() {
   })
 
   // Building + lot footprints as world rects.
-  const brects = BUILDINGS.map((b) => { const a = aabb(b.fw, b.fd, b.rotY); return { id: b.id, r: rect(b.x, b.z, a.sx, a.sz) } })
+  const brects = BUILDINGS.map((b) => {
+    // Hero fills carry their glTF-local bbox center (bx,bz): localRect makes the
+    // assert rect the true world footprint. Legacy entries are origin-centered,
+    // where rect(x,z) with the rotated fw/fd AABB is exact.
+    if (b.bx !== undefined) return { id: b.id, r: localRect(b.x, b.z, b.rotY, b.bx, b.bz, b.fw, b.fd) }
+    const a = aabb(b.fw, b.fd, b.rotY)
+    return { id: b.id, r: rect(b.x, b.z, a.sx, a.sz) }
+  })
   const lrects = LOTS.map((l) => ({ id: l.id, r: rect(l.x, l.z, l.s, l.s) }))
   const staticRects = [
     { id: 'plaza', r: rect(PLAZA.x, PLAZA.z, PLAZA.sx, PLAZA.sz) },
@@ -720,6 +729,10 @@ function assertLayout() {
   const all = [...brects, ...lrects, ...staticRects]
   for (let i = 0; i < all.length; i++) {
     for (let j = i + 1; j < all.length; j++) {
+      // A hero fill legitimately covers its own lot pad (the pad is its apron).
+      const aLot = BUILDINGS.find((b) => b.id === all[i].id)?.lot
+      const bLot = BUILDINGS.find((b) => b.id === all[j].id)?.lot
+      if ((aLot && aLot === all[j].id) || (bLot && bLot === all[i].id)) continue
       if (overlap(all[i].r, all[j].r)) errs.push(`OVERLAP ${all[i].id} x ${all[j].id}`)
     }
   }
@@ -817,6 +830,15 @@ function assertLayout() {
       ? w.rect.x0 <= rd.x - rd.sx / 2 && w.rect.x1 >= rd.x + rd.sx / 2
       : w.rect.z0 <= rd.z - rd.sz / 2 && w.rect.z1 >= rd.z + rd.sz / 2
     if (!covered) errs.push(`GATE-DOES-NOT-COVER-ROAD ${gid} x ${rd.id}`)
+  }
+  // Wave 4: every hero fill sits inside its reserved lot pad.
+  for (const b of BUILDINGS) {
+    if (!b.lot) continue
+    const l = LOTS.find((q) => q.id === b.lot)
+    const br = brects.find((q) => q.id === b.id).r
+    const pad = rect(l.x, l.z, l.s, l.s)
+    if (br.x0 < pad.x0 || br.x1 > pad.x1 || br.z0 < pad.z0 || br.z1 > pad.z1)
+      errs.push(`FILL-OFF-LOT ${b.id} rect=${JSON.stringify(br)} lot=${b.lot} pad=${JSON.stringify(pad)}`)
   }
   if (errs.length) { console.error('LAYOUT ERRORS:\n  ' + errs.join('\n  ')); process.exit(1) }
   console.log('layout assertion: OK (' + (all.length + irects.length + w1rects.length + w2rects.length + wave3Rendered.length) + ' rects, no overlaps, all in bounds)')
@@ -974,8 +996,8 @@ const out = join(root, 'scenes', 'town.json')
 writeFileSync(out, JSON.stringify(scene, null, 1) + '\n')
 console.log('wrote', out, '— entities:', scene.entities.length)
 
-// --- LOT SCHEDULE: measured empty spots for future Sculta builds ---
-console.log('\nLOT SCHEDULE — reserved empty spots (square pads; future builds face the street, axis-aligned):')
+// --- LOT SCHEDULE: measured pads; all five are now filled by the wave-4 heroes ---
+console.log('\nLOT SCHEDULE — pads now occupied by wave-4 hero builds (b-school, b-woodwork, b-clinic, b-forge, b-cottage):')
 console.log('  A lot pad is s x s m. With ~1 m clearance each side an axis-aligned build fits up to (s-2) x (s-2).')
 console.log('  Design the footprint to the lot, seat it facade-to-street at y=0.\n')
 for (const l of LOTS) {
