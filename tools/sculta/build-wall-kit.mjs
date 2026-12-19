@@ -86,6 +86,8 @@ const MAT = {
   plank: 'mat("wood_planks", color=(0.42, 0.31, 0.19), roughness=0.9)',
   signwhite: 'mat("sign_white", color=(0.90, 0.89, 0.86), roughness=0.7)',
   trimred: 'mat("trim_red", color=(0.66, 0.22, 0.15), roughness=0.8)',
+  glass: 'mat("glass_dark", color=(0.12, 0.18, 0.20), roughness=0.25, metallic=0.10)',
+  steel: 'mat("pole", color=(0.34, 0.38, 0.40), metallic=0.45, roughness=0.60)',
 }
 
 const HDR = (what) =>
@@ -96,49 +98,72 @@ const HDR = (what) =>
   `units("m")\n`
 
 // ── Segment variants ─────────────────────────────────────────────────────────
-// v = { fndT, bodyT, bodyZ0, bodyZ1, capT, capZ0, capZ1, postW, postZ1,
-//       patchAY, patchA, patchB, railY, railW, railZ }
+// A/B retain different foundation, body, cap, post, and cladding depths. The
+// alternating placement in gen-town.mjs therefore keeps joint faces separated.
 const variants = {
   a: {
     tag: 'A',
     fnd: `box(L, 0.80, ${fmt(0.35 + SINK)}, at=(0, 0, ${fmt((0.35 - SINK) / 2)}))`,
-    body: `box(L, 0.60, 2.69, at=(0, 0, 1.655))`, // z 0.31..3.00
+    body: `box(3.80, 0.60, 2.69, at=(1.45, 0, 1.655))`, // open junk bay at the car stack
     cap: `box(L, 0.76, 0.26, at=(0, 0, 3.09))`, // z 2.96..3.22
-    post: `box(0.24, 0.72, 3.00, at=(0, 0, 1.50))`, // z 0.00..3.00
-    rail: `box(L - 1.0, 0.07, 0.14, at=(0, -0.32, 0.75))`, // -Y face, z 0.68..0.82
-    patchA: `box(1.5, 0.06, 1.0, at=(-1.7, -0.31, 1.5))`, // -Y face z 1.0..2.0
-    patchB: `box(1.1, 0.06, 0.8, at=(1.9, 0.31, 1.9))`, // +Y face z 1.5..2.3
+    postH: 3.00,
+    postD: 0.72,
+    brace: `[tube([(0.35, -0.32, 0.45), (1.45, -0.32, 2.35)], r=0.04), tube([(L / 2 - 1.45, 0.32, 0.45), (L / 2 - 0.35, 0.32, 2.35)], r=0.04)]`,
+    brackets: `[box(0.16, 0.12, 0.16, at=(0.35, -0.32, 0.45)), box(0.16, 0.12, 0.16, at=(1.45, -0.32, 2.35)), box(0.16, 0.12, 0.16, at=(L / 2 - 1.45, 0.32, 0.45)), box(0.16, 0.12, 0.16, at=(L / 2 - 0.35, 0.32, 2.35))]`,
+    plywood: `[box(2.20, 0.10, 1.75, at=(1.00, -0.28, 1.40)), box(1.55, 0.10, 1.15, at=(1.85, 0.28, 1.95)), box(1.10, 0.10, 0.85, at=(2.45, -0.28, 0.85))]`,
+    metal: `[box(1.65, 0.10, 1.35, at=(1.15, -0.30, 1.65)), box(1.20, 0.10, 1.00, at=(0.20, 0.28, 2.20)), box(0.90, 0.10, 0.70, at=(2.45, -0.30, 2.45))]`,
+    fasteners: `[box(0.12, 0.06, 0.12, at=(-0.05, -0.35, 0.65)), box(0.12, 0.06, 0.12, at=(2.45, -0.35, 0.65)), box(0.12, 0.06, 0.12, at=(1.85, 0.35, 1.95)), box(0.12, 0.06, 0.12, at=(1.15, -0.37, 1.65)), box(0.12, 0.06, 0.12, at=(0.20, 0.35, 2.20)), box(0.12, 0.06, 0.12, at=(2.45, -0.37, 2.45))]`,
+    car: true,
   },
   b: {
     tag: 'B',
     fnd: `box(L, 0.86, ${fmt(0.39 + SINK)}, at=(0, 0, ${fmt((0.39 - SINK) / 2)}))`,
     body: `box(L, 0.64, 2.69, at=(0, 0, 1.695))`, // z 0.35..3.04
     cap: `box(L, 0.80, 0.30, at=(0, 0, 3.15))`, // z 3.00..3.30
-    post: `box(0.24, 0.76, 3.04, at=(0, 0, 1.52))`, // z 0.00..3.04
-    rail: `box(L - 1.4, 0.07, 0.14, at=(0, 0.34, 0.79))`, // +Y face, z 0.72..0.86
-    patchA: `box(1.3, 0.06, 0.9, at=(1.55, -0.34, 1.7))`, // -Y face z 1.25..2.15
-    patchB: `box(0.9, 0.06, 1.1, at=(-1.9, 0.34, 1.6))`, // +Y face z 1.05..2.15
+    postH: 3.04,
+    postD: 0.76,
+    brace: `[tube([(-L / 2 + 0.35, -0.34, 0.45), (-L / 2 + 1.45, -0.34, 2.35)], r=0.04), tube([(L / 2 - 1.45, 0.34, 0.45), (L / 2 - 0.35, 0.34, 2.35)], r=0.04)]`,
+    brackets: `[box(0.16, 0.12, 0.16, at=(-L / 2 + 0.35, -0.34, 0.45)), box(0.16, 0.12, 0.16, at=(-L / 2 + 1.45, -0.34, 2.35)), box(0.16, 0.12, 0.16, at=(L / 2 - 1.45, 0.34, 0.45)), box(0.16, 0.12, 0.16, at=(L / 2 - 0.35, 0.34, 2.35))]`,
+    plywood: `[box(1.75, 0.10, 1.55, at=(1.55, -0.30, 1.45)), box(2.00, 0.10, 1.90, at=(-1.55, 0.30, 1.45)), box(1.25, 0.10, 0.80, at=(-1.75, -0.30, 2.45))]`,
+    metal: `[box(1.45, 0.10, 1.20, at=(-0.75, -0.32, 1.15)), box(1.60, 0.10, 1.45, at=(0.65, 0.30, 1.55)), box(1.10, 0.10, 0.75, at=(2.35, -0.32, 2.45))]`,
+    fasteners: `[box(0.12, 0.06, 0.12, at=(1.55, -0.37, 1.45)), box(0.12, 0.06, 0.12, at=(-1.55, 0.37, 1.45)), box(0.12, 0.06, 0.12, at=(-1.75, -0.37, 2.45)), box(0.12, 0.06, 0.12, at=(-0.75, -0.39, 1.15)), box(0.12, 0.06, 0.12, at=(0.65, 0.37, 1.55)), box(0.12, 0.06, 0.12, at=(2.35, -0.39, 2.45))]`,
+    car: false,
   },
+}
+
+const carSrc = (x) => {
+  const n = (v) => fmt(v)
+  return `\ncar_stack = [box(2.2, 0.72, 0.38, at=(${n(x)}, 0, 0.66)), box(1.9, 0.68, 0.30, at=(${n(x + 0.12)}, 0, 1.31)), box(0.18, 0.76, 0.16, at=(${n(x - 1.12)}, 0, 0.56)), box(0.18, 0.76, 0.16, at=(${n(x + 1.12)}, 0, 0.56)), cyl(0.20, 0.12, segs=8, axis=y, at=(${n(x - 0.72)}, -0.38, 0.54)), cyl(0.20, 0.12, segs=8, axis=y, at=(${n(x - 0.72)}, 0.38, 0.54)), cyl(0.20, 0.12, segs=8, axis=y, at=(${n(x + 0.72)}, -0.38, 0.54)), cyl(0.20, 0.12, segs=8, axis=y, at=(${n(x + 0.72)}, 0.38, 0.54))]\n  | ${MAT.rust}\n` +
+    `\ncar_cabin = box(1.15, 0.62, 0.42, at=(${n(x - 0.15)}, 0, 0.99))\n  | ${MAT.trimred}\n` +
+    `\ncar_upper_cabin = box(1.00, 0.58, 0.38, at=(${n(x + 0.25)}, 0, 1.63))\n  | ${MAT.darkwood}\n` +
+    `\ncar_glass = [box(0.85, 0.04, 0.28, at=(${n(x - 0.15)}, -0.315, 1.05)), box(0.85, 0.04, 0.28, at=(${n(x - 0.15)}, 0.315, 1.05)), box(0.72, 0.04, 0.25, at=(${n(x + 0.25)}, -0.295, 1.66)), box(0.72, 0.04, 0.25, at=(${n(x + 0.25)}, 0.295, 1.66))]\n  | ${MAT.glass}\n`
 }
 
 const segSrc = (v) =>
   HDR(`wall segment variant ${v.tag} (length L=${fmt(SEG_L)} m, driver-computed)`) +
   `\nL = ${fmt(SEG_L)} # 7-per-run fit between pier and gate, ${OV} m joint embed\n` +
   `\nfoundation = ${v.fnd}\n  | ${MAT.concrete}\n` +
-  `\nbody = ${v.body}\n  | ${MAT.stucco}\n` +
-  `\ncap = ${v.cap}\n  | ${MAT.concrete}\n` +
-  `\npost = ${v.post}\n  | ${MAT.wood}\n` +
-  `\nbrace = ${v.rail}\n  | ${MAT.wood}\n` +
-  `\npatch_a = ${v.patchA}\n  | ${MAT.rust}\n` +
-  `\npatch_b = ${v.patchB}\n  | ${MAT.rust}\n`
+  `\nbody = ${v.body}\n  | ${MAT.wood}\n` +
+  `\ncap = ${v.cap}\n  | ${v.tag === 'A' ? MAT.rust : MAT.darkwood}\n` +
+  `\nposts = [box(0.20, ${v.postD}, ${v.postH}, at=(-L / 2 + 0.18, 0, ${fmt(v.postH / 2)})), box(0.20, ${v.postD}, ${v.postH}, at=(0, 0, ${fmt(v.postH / 2)})), box(0.20, ${v.postD}, ${v.postH}, at=(L / 2 - 0.18, 0, ${fmt(v.postH / 2)}))]\n  | ${MAT.darkwood}\n` +
+  `\nbrace = ${v.brace}\n  | ${MAT.wood}\n` +
+  `\nbrace_brackets = ${v.brackets}\n  | ${MAT.darkwood}\n` +
+  `\nplywood = ${v.plywood}\n  | ${MAT.plank}\n` +
+  `\nmetal = ${v.metal}\n  | ${MAT.steel}\n` +
+  `\npanel_fasteners = ${v.fasteners}\n  | ${MAT.darkwood}\n` +
+  (v.car ? carSrc(-SEG_L / 2 + 1.55) : '')
 
 // ── Corner pier ──────────────────────────────────────────────────────────────
+// Eight-sided prisms give the ring chamfered corners. The 22.5 degree rotation
+// puts flat faces on the wall axes, where the plywood and metal patches sit.
 const pierSrc =
-  HDR('corner pier (1.6 m shaft, 3.82 m cap)') +
-  `\nfoundation = box(${PIER_FND}, ${PIER_FND}, ${fmt(0.42 + SINK)}, at=(0, 0, ${fmt((0.42 - SINK) / 2)}))\n  | ${MAT.concrete}\n` + // z -0.12..0.42
-  `\nshaft = box(${PIER_W}, ${PIER_W}, 3.24, at=(0, 0, 1.96))\n  | ${MAT.stucco}\n` + // z 0.34..3.58
-  `\nband = box(${fmt(PIER_W + 0.12)}, ${fmt(PIER_W + 0.12)}, 0.18, at=(0, 0, 2.30))\n  | ${MAT.rust}\n` + // z 2.21..2.39
-  `\ncap = box(${PIER_FND}, ${PIER_FND}, 0.28, at=(0, 0, 3.68))\n  | ${MAT.concrete}\n` // z 3.54..3.82
+  HDR('octagonal corner pier (chamfered, 3.82 m cap)') +
+  `\nfoundation = cyl(${fmt(PIER_FND / 2)}, ${fmt(0.42 + SINK)}, segs=8, at=(0, 0, ${fmt((0.42 - SINK) / 2)}))\n  | rot(0, 0, 22.5)\n  | ${MAT.concrete}\n` + // z -0.12..0.42
+  `\nshaft = cyl(${fmt(PIER_W / 2)}, 3.24, segs=8, at=(0, 0, 1.96))\n  | rot(0, 0, 22.5)\n  | ${MAT.rust}\n` + // z 0.34..3.58
+  `\nband = cyl(${fmt((PIER_W + 0.12) / 2)}, 0.18, segs=8, at=(0, 0, 2.30))\n  | rot(0, 0, 22.5)\n  | ${MAT.darkwood}\n` + // z 2.21..2.39
+  `\ncap = cyl(${fmt(PIER_FND / 2)}, 0.28, segs=8, at=(0, 0, 3.68))\n  | rot(0, 0, 22.5)\n  | ${MAT.concrete}\n` + // z 3.54..3.82
+  `\npier_plywood = [box(0.50, 0.08, 1.25, at=(0, -0.74, 1.55)), box(0.50, 0.08, 1.00, at=(0, 0.74, 2.15))]\n  | ${MAT.plank}\n` +
+  `\npier_metal = [box(0.08, 0.50, 0.90, at=(-0.74, 0, 1.00)), box(0.08, 0.50, 1.10, at=(0.74, 0, 2.65))]\n  | ${MAT.steel}\n`
 
 // ── Gate (front = -Y faces town after per-side rotY) ─────────────────────────
 const gx = fmt(PYLON_OFF) // 5
@@ -149,10 +174,12 @@ const gateSrc =
   `  | ${MAT.concrete}\n` +
   `\npylon_shaft = box(${PYLON_W}, ${PYLON_W}, 3.90, at=(-${gx}, 0, 2.33))\n` +
   `  | add(box(${PYLON_W}, ${PYLON_W}, 3.90), at=[(${gx}, 0, 2.33)])\n` +
-  `  | ${MAT.stucco}\n` + // z 0.38..4.28
+  `  | ${MAT.darkwood}\n` + // z 0.38..4.28
   `\npylon_cap = box(1.7, 1.7, 0.26, at=(-${gx}, 0, 4.37))\n` +
   `  | add(box(1.7, 1.7, 0.26), at=[(${gx}, 0, 4.37)])\n` +
   `  | ${MAT.concrete}\n` + // z 4.24..4.50
+  `\npylon_plywood = [box(0.95, 0.08, 1.25, at=(-${gx}, -0.72, 1.65)), box(0.95, 0.08, 1.25, at=(${gx}, -0.72, 1.65)), box(0.95, 0.08, 1.10, at=(-${gx}, 0.72, 2.20)), box(0.95, 0.08, 1.10, at=(${gx}, 0.72, 2.20))]\n  | ${MAT.plank}\n` +
+  `\npylon_metal = [box(0.75, 0.08, 0.85, at=(-${gx}, -0.73, 3.00)), box(0.75, 0.08, 0.85, at=(${gx}, -0.73, 3.00)), box(0.75, 0.08, 0.75, at=(-${gx}, 0.73, 1.25)), box(0.75, 0.08, 0.75, at=(${gx}, 0.73, 1.25))]\n  | ${MAT.steel}\n` +
   `\nlintel = box(${fmt(2 * (PYLON_OFF + PYLON_W / 2) - 0.08)}, 0.8, 0.7, at=(0, 0, 4.05))\n  | ${MAT.darkwood}\n` + // 11.32 wide, ends 0.04 inside pylon outer faces; z 3.70..4.40
   `\nsign_plate = box(4.4, 0.10, 0.68, at=(0, -0.42, 4.05))\n  | ${MAT.trimred}\n` + // y -0.47..-0.37, 0.03 into lintel
   `\nsign_text = text3d("AFTERGROVE", height=0.42, depth=0.06)\n` +
@@ -160,9 +187,12 @@ const gateSrc =
   `\ndoor = box(4.4, 0.14, 3.77, at=(-2.2, 0, 1.865))\n` +
   `  | add(box(4.4, 0.14, 3.77), at=[(2.2, 0, 1.865)])\n` +
   `  | ${MAT.plank}\n` + // z -0.02..3.75 (0.05 into lintel; edges 0.1 into pylons)
+  `\ndoor_patch = [box(1.50, 0.08, 0.85, at=(-2.2, -0.09, 1.65)), box(1.50, 0.08, 0.85, at=(2.2, -0.09, 1.65)), box(1.20, 0.08, 0.70, at=(-2.2, -0.09, 2.85)), box(1.20, 0.08, 0.70, at=(2.2, -0.09, 2.85))]\n  | ${MAT.steel}\n` +
   `\ndoor_strap = box(4.4, 0.06, 0.16, at=(-2.2, -0.085, 1.0))\n` +
   `  | add(box(4.4, 0.06, 0.16), at=[(2.2, -0.085, 1.0), (-2.2, -0.085, 2.6), (2.2, -0.085, 2.6)])\n` +
-  `  | ${MAT.rust}\n` // y -0.115..-0.055, 0.015 into door face
+  `  | ${MAT.rust}\n` + // y -0.115..-0.055, 0.015 into door face
+  `\ndoor_seam = box(0.06, 0.06, 3.60, at=(0, -0.09, 1.85))\n  | ${MAT.darkwood}\n` +
+  `\ndoor_handle = [box(0.12, 0.10, 0.08, at=(-0.25, -0.10, 1.55)), box(0.12, 0.10, 0.08, at=(0.25, -0.10, 1.55))]\n  | ${MAT.rust}\n`
 
 const pieces = [
   { name: 'wall_seg_a', src: segSrc(variants.a), glb: 'wall-seg-a.glb' },
