@@ -50,13 +50,21 @@ stair_tower_slits = box(0.2, 0.08, 0.85, at=(-5.45, -3.85, 1.7))
 roof_slab = box(15.0, 7.6, 0.16, at=(0, 0, 10.26))
   | unwrap() | mat("roof_tar", color=(0.25, 0.24, 0.22), roughness=0.95)
 
+# 2026-12-18 visual loop: 3 stepped notches crumble the front parapet run
+# between the sign and the right corner (floors 10.40/10.38/10.46, staggered)
 parapet = box(14.84, 0.14, 0.28, at=(0, -3.72, 10.46))
   | add(box(14.84, 0.14, 0.28), at=[(0, 3.72, 10.46)])
   | add(box(0.14, 7.44, 0.28), at=[(7.42, 0, 10.46), (-7.42, 0, 10.46)])
+  | cut(box(0.5, 0.6, 0.5), at=[(3.9, -3.72, 10.65)])
+  | cut(box(0.35, 0.6, 0.52), at=[(4.7, -3.72, 10.64)])
+  | cut(box(0.6, 0.6, 0.44), at=[(5.55, -3.72, 10.68)])
   | unwrap() | mat("stucco_light", color=(0.66, 0.62, 0.54), roughness=0.92)
 
 parapet_coping = box(14.5, 0.24, 0.06, at=(0, -3.72, 10.61))
   | add(box(14.5, 0.24, 0.06), at=[(0, 3.72, 10.61)])
+  | cut(box(0.5, 0.6, 0.5), at=[(3.9, -3.72, 10.65)])
+  | cut(box(0.35, 0.6, 0.52), at=[(4.7, -3.72, 10.64)])
+  | cut(box(0.6, 0.6, 0.44), at=[(5.55, -3.72, 10.68)])
   | unwrap() | mat("metal_gray", color=(0.43, 0.45, 0.46), roughness=0.7, metallic=0.3)
 
 # ============================================================ ROOFTOP MOTEL SIGN
@@ -221,3 +229,263 @@ bench = [box(1.5, 0.42, 0.07, at=(4.9, -4.8, 0.47)), box(0.08, 0.36, 0.44, at=(4
 
 ice_machine = box(0.65, 0.55, 0.95, at=(-2.9, -4.0, 0.495))
   | unwrap() | mat("metal_gray", color=(0.43, 0.45, 0.46), roughness=0.7, metallic=0.3)
+
+# ============================================================ 2026-12-18 VISUAL LOOP
+# Reviewer suggestions 1-3, implemented within the <11.9 m height budget.
+# (1) roof antenna mast + bulkhead->tank pipe run + second dish at a new angle
+roof_mast = cyl(0.05, 1.52, segs=8, at=(2.5, -2.2, 11.08))
+  | add(box(0.5, 0.04, 0.04), at=[(2.5, -2.2, 11.4)])
+  | add(box(0.35, 0.04, 0.04), at=[(2.5, -2.2, 11.65)])
+  | unwrap() | mat("metal_gray", color=(0.43, 0.45, 0.46), roughness=0.7, metallic=0.3)
+
+tank_pipe = cyl(0.06, 9.4, segs=8, axis=x, at=(-0.65, 1.65, 10.7))
+  | unwrap() | mat("metal_rust", color=(0.47, 0.26, 0.14), roughness=0.82, metallic=0.28)
+
+dish2_post = cyl(0.035, 0.4, segs=6, at=(-3.8, 2.2, 10.52))
+  | unwrap() | mat("metal_gray", color=(0.43, 0.45, 0.46), roughness=0.7, metallic=0.3)
+
+dish2 = cyl(0.22, 0.06, segs=10) | rot(-40, 25, 0) | move(-3.8, 2.2, 10.74)
+  | unwrap() | mat("sign_white", color=(0.68, 0.65, 0.57), roughness=0.8)
+
+# (2) fallen sign panel leaning against the intact parapet run right of the notches
+fallen_panel = box(1.4, 0.06, 0.75) | rot(60, 0, 0) | move(6.6, -3.375, 10.4975)
+  | unwrap() | mat("metal_rust_dark", color=(0.33, 0.17, 0.1), roughness=0.85)
+
+# (3) end-wall scavenger corner, front-right: annex + stepped roof, boarded
+#     lower windows (crossed planks), barrel + crate cluster on the slab, new
+#     full-height downspout at y=-2.0 (clear of annex and window bands)
+service_annex = box(1.0, 1.2, 1.6, at=(7.95, -3.0, 0.82))
+  | unwrap() | mat("concrete_chunk", color=(0.5, 0.48, 0.44), roughness=0.95)
+
+annex_roof = box(0.8, 1.0, 0.3, at=(7.95, -3.0, 1.75))
+  | unwrap() | mat("roof_tar", color=(0.25, 0.24, 0.22), roughness=0.95)
+
+endwall_boards = [box(0.04, 1.15, 0.13) | rot(35, 0, 0) | move(7.51, -1.2, 1.6),
+                  box(0.04, 1.15, 0.13) | rot(-35, 0, 0) | move(7.51, -1.2, 1.6),
+                  box(0.04, 1.15, 0.13) | rot(35, 0, 0) | move(7.51, 1.8, 5.0),
+                  box(0.04, 1.15, 0.13) | rot(-35, 0, 0) | move(7.51, 1.8, 5.0)]
+  | unwrap() | mat("wood_dark", color=(0.3, 0.22, 0.14), roughness=0.9)
+
+scav_barrels = [cyl(0.24, 0.6, segs=10, at=(7.8, -4.3, 0.32)),
+                cyl(0.24, 0.6, segs=10, at=(8.25, -4.0, 0.32))]
+  | unwrap() | mat("metal_rust_dark", color=(0.33, 0.17, 0.1), roughness=0.85)
+
+scav_crates = [box(0.4, 0.4, 0.45, at=(7.75, -4.85, 0.245)),
+               box(0.35, 0.35, 0.35, at=(8.3, -4.9, 0.195))]
+  | unwrap() | mat("wood_dark", color=(0.3, 0.22, 0.14), roughness=0.9)
+
+endwall_downspout = cyl(0.05, 10.3, segs=8, at=(7.47, -2.0, 5.15))
+  | unwrap() | mat("metal_gray", color=(0.43, 0.45, 0.46), roughness=0.7, metallic=0.3)
+
+# ============================================================ 2026-12-18 VISUAL LOOP 2 — CYBERPUNK PASS
+# Reviewer suggestions 1-5. Tallest new element = beacon top 11.82 < 11.9 budget.
+# Geometry fixes vs review: cable sag re-routed over the parapet (original points
+# landed inside the roof slab); bracket re-seated 0.06 into the upper wall; vertical
+# drop re-routed around the corner down the end wall (front facade is crossed by the
+# floor-2/3 walkway slabs); cable starts moved right of the sign frame before dropping.
+
+# (1) neon outline tracing the MOTEL sign board, one dead segment bottom-left
+sign_neon = tube([(-2.1, -3.29, 10.25), (2.9, -3.29, 10.25), (2.9, -3.29, 11.65), (-2.9, -3.29, 11.65), (-2.9, -3.29, 10.25)], r=0.04)
+  | unwrap() | mat("neon_pink", color=(0.16, 0.02, 0.07), emissive=(1.0, 0.15, 0.55), emissive_strength=3.0)
+
+sign_neon_dead = tube([(-2.9, -3.29, 10.25), (-2.1, -3.29, 10.25)], r=0.04)
+  | unwrap() | mat("cable_black", color=(0.09, 0.09, 0.1), roughness=0.9)
+
+# (2) corporate ad board on the right end wall (sinks 0.08 ground / 0.03 upper)
+ad_backing = box(0.14, 3.6, 1.8, at=(7.49, 0.55, 3.40))
+  | unwrap() | mat("metal_gray", color=(0.43, 0.45, 0.46), roughness=0.7, metallic=0.3)
+
+ad_face = box(0.08, 3.3, 1.5, at=(7.57, 0.55, 3.40))
+  | unwrap() | mat("neon_cyan", color=(0.02, 0.12, 0.14), emissive=(0.1, 0.9, 1.0), emissive_strength=2.5)
+
+# ad_text "OBEY" removed in loop 3 (hokey) — the panel stays as a dead corporate
+# billboard, now carrying an abstract glyph seal (see LOOP 3 block at end of file)
+
+# (3) rooftop signal stack: amber slits + red beacon (top 11.82; green->red in loop 3, palette discipline)
+signal_stack = box(1.3, 1.1, 1.25, at=(-1.2, -1.6, 10.86))
+  | add(cyl(0.03, 0.5, segs=6, at=(-1.2, -1.6, 11.55)))
+  | unwrap() | mat("metal_rust_dark", color=(0.33, 0.17, 0.1), roughness=0.85)
+
+signal_slits = box(1.0, 0.07, 0.07, at=(-1.2, -2.16, 10.60))
+  | add(box(1.0, 0.07, 0.07), at=[(-1.2, -2.16, 10.85), (-1.2, -2.16, 11.10)])
+  | unwrap() | mat("neon_amber", color=(0.14, 0.09, 0.02), emissive=(1.0, 0.65, 0.1), emissive_strength=2.5)
+
+signal_beacon = icosphere(0.1, subdiv=1, at=(-1.2, -1.6, 11.72))
+  | unwrap() | mat("neon_red", color=(0.14, 0.02, 0.03), emissive=(1.0, 0.1, 0.15), emissive_strength=3.0)
+
+# (4) vending kiosk under the floor-2 arcade, bottom sunk 0.06 into the pad
+vending_kiosk = box(0.95, 0.6, 1.9, at=(1.3, -4.55, 0.93))
+  | unwrap() | mat("metal_blue", color=(0.3, 0.38, 0.46), roughness=0.72, metallic=0.32)
+
+vending_panel = box(0.72, 0.06, 1.35, at=(1.3, -4.86, 1.05))
+  | unwrap() | mat("neon_cyan", color=(0.02, 0.12, 0.14), emissive=(0.1, 0.9, 1.0), emissive_strength=2.5)
+
+vending_slot = box(0.5, 0.06, 0.12, at=(1.3, -4.88, 0.50))
+  | unwrap() | mat("metal_gray", color=(0.43, 0.45, 0.46), roughness=0.7, metallic=0.3)
+
+# (5) cable bundle: mast -> right of sign -> over parapet -> bracket -> around the
+#     corner -> down the end wall to a junction box; walkway surveillance cam
+cable_bracket = box(0.16, 0.12, 0.16, at=(6.6, -3.70, 9.75))
+  | unwrap() | mat("metal_gray", color=(0.43, 0.45, 0.46), roughness=0.7, metallic=0.3)
+
+cable_junction = box(0.12, 0.3, 0.4, at=(7.47, -3.0, 6.1))
+  | unwrap() | mat("metal_gray", color=(0.43, 0.45, 0.46), roughness=0.7, metallic=0.3)
+
+cable_run = tube([(2.5, -2.2, 11.3), (3.5, -2.75, 11.05), (4.3, -3.6, 10.85), (4.9, -3.95, 10.68), (5.8, -3.95, 10.0), (6.6, -3.74, 9.78)], r=0.03)
+  | add(tube([(2.5, -2.2, 11.22), (3.6, -2.7, 10.98), (4.4, -3.55, 10.8), (5.0, -3.98, 10.66), (5.9, -3.98, 9.98), (6.62, -3.74, 9.74)], r=0.03))
+  | add(tube([(6.6, -3.74, 9.75), (7.35, -3.88, 9.68), (7.62, -3.62, 9.5), (7.58, -3.3, 8.0), (7.58, -3.02, 6.6), (7.52, -3.0, 6.25)], r=0.03))
+  | unwrap() | mat("cable_black", color=(0.09, 0.09, 0.1), roughness=0.9)
+
+cam_mount = cyl(0.04, 0.25, segs=6, at=(6.8, -4.4, 3.24))
+  | unwrap() | mat("metal_gray", color=(0.43, 0.45, 0.46), roughness=0.7, metallic=0.3)
+
+cam_housing = box(0.4, 0.35, 0.3, at=(6.8, -4.4, 3.15))
+  | unwrap() | mat("metal_rust_dark", color=(0.33, 0.17, 0.1), roughness=0.85)
+
+cam_lens = icosphere(0.05, subdiv=1, at=(6.8, -4.58, 3.15))
+  | unwrap() | mat("neon_red", color=(0.14, 0.02, 0.03), emissive=(1.0, 0.1, 0.15), emissive_strength=3.0)
+
+# ============================================================ 2026-12-18 VISUAL LOOP 3 — DETAIL PASS
+# Three levers: (1) weathering/value pass, (2) entry identity + billboard
+# de-hokey, (3) lighting coherence. Tallest new element = stringcourse at 6.80,
+# far below the 11.9 cap. Every coord line-checked against source: goosenecks fit
+# the header(2.175)/plate(2.30) gap; blade moved to x=1.15 to clear the room plate
+# and window casing; every drip overlaps its parent surface (no coplanar kiss);
+# right-end band_2 splits in two segments to clear the ad panel.
+
+# ---- (1) WEATHERING / VALUE PASS ----
+# darker concrete base course wrapping all four faces, sunk 0.02, top 0.59
+# (loop 3b: raised 0.45->0.55 and darkened so the plinth reads at town scale)
+base_band = box(15.06, 0.05, 0.55, at=(0, -3.755, 0.315))
+  | add(box(15.06, 0.05, 0.55, at=(0, 3.755, 0.315)))
+  | add(box(0.05, 7.56, 0.55, at=(-7.505, 0, 0.315)))
+  | add(box(0.05, 7.56, 0.55, at=(7.505, 0, 0.315)))
+  | unwrap() | mat("stucco_base", color=(0.37, 0.34, 0.29), roughness=0.94)
+
+# stringcourse bands continue the walkway slab lines (3.28-3.40, 6.68-6.80) around
+# the corners; right band_2 split to clear the ad panel (0.10 margin each side)
+stringcourse = box(0.05, 2.43, 0.12, at=(7.505, -2.565, 3.34))
+  | add(box(0.05, 1.33, 0.12, at=(7.505, 3.115, 3.34)))
+  | add(box(0.05, 7.46, 0.12, at=(7.455, 0, 6.74)))
+  | add(box(0.05, 7.56, 0.12, at=(-7.505, 0, 3.34)))
+  | add(box(0.05, 7.46, 0.12, at=(-7.455, 0, 6.74)))
+  | add(box(15.06, 0.05, 0.12, at=(0, 3.755, 3.34)))
+  | add(box(14.96, 0.05, 0.12, at=(0, 3.705, 6.74)))
+  | unwrap() | mat("stringcourse", color=(0.43, 0.39, 0.33), roughness=0.92)
+
+# dark grime drips under sills (tops overlap sills 0.04), under the ad panel and
+# the cable junction box; streaks avoid the AC-unit bays at their floor
+grime_drips = box(0.09, 0.03, 0.63, at=(-2.9, -3.755, 0.765))
+  | add(box(0.09, 0.03, 0.73, at=(1.9, -3.755, 0.715)))
+  | add(box(0.09, 0.03, 0.68, at=(6.7, -3.755, 0.74)))
+  | add(box(0.09, 0.03, 0.59, at=(-0.5, -3.705, 4.185)))
+  | add(box(0.09, 0.03, 0.69, at=(1.9, -3.705, 4.135)))
+  | add(box(0.09, 0.03, 0.54, at=(4.3, -3.705, 4.21)))
+  | add(box(0.09, 0.03, 0.54, at=(-2.9, -3.705, 7.61)))
+  | add(box(0.09, 0.03, 0.64, at=(-0.5, -3.705, 7.56)))
+  | add(box(0.09, 0.03, 0.49, at=(6.7, -3.705, 7.635)))
+  | add(box(0.03, 0.09, 0.54, at=(7.505, 0.0, 2.25)))
+  | add(box(0.03, 0.09, 0.47, at=(7.505, 1.1, 2.285)))
+  | add(box(0.03, 0.07, 0.62, at=(7.455, -3.0, 5.61)))
+  | unwrap() | mat("grime_streak", color=(0.21, 0.19, 0.16), roughness=0.96)
+
+# rust drips from AC undersides (land on the walkway slabs) and the cable bracket
+rust_drips = box(0.07, 0.03, 0.55, at=(-2.9, -3.705, 3.67))
+  | add(box(0.07, 0.03, 0.55, at=(6.7, -3.705, 3.67)))
+  | add(box(0.07, 0.03, 0.52, at=(4.3, -3.705, 7.08)))
+  | add(box(0.07, 0.03, 0.52, at=(1.9, -3.705, 7.08)))
+  | add(box(0.07, 0.03, 0.55, at=(6.6, -3.705, 9.425)))
+  | unwrap() | mat("rust_streak", color=(0.38, 0.22, 0.13), roughness=0.9)
+
+# stucco repair patches, two tones, sunk into the wall faces; front ones sit in
+# the spandrel band between floor-2 casings and floor-3 sills, plus the iso-visible
+# right end wall (clear of the junction box, downspout and stringcourse)
+patches_light = box(0.6, 0.04, 0.45, at=(-3.5, -3.71, 6.1))
+  | add(box(0.7, 0.04, 0.5, at=(1.3, -3.71, 6.05)))
+  | add(box(0.6, 0.04, 0.45, at=(4.9, -3.71, 6.15)))
+  | add(box(0.04, 0.5, 0.4, at=(7.46, -2.55, 5.9)))
+  | add(box(0.04, 0.4, 0.5, at=(7.46, -2.4, 8.4)))
+  | unwrap() | mat("stucco_patch_l", color=(0.78, 0.74, 0.66), roughness=0.92)
+
+patches_dark = box(0.5, 0.04, 0.4, at=(-1.1, -3.71, 6.25))
+  | add(box(0.45, 0.04, 0.35, at=(2.5, -3.71, 6.3)))
+  | add(box(0.5, 0.04, 0.4, at=(6.1, -3.71, 6.0)))
+  | add(box(0.55, 0.04, 0.4, at=(0.1, -3.75, 2.78)))
+  | add(box(0.45, 0.04, 0.35, at=(2.5, -3.75, 2.85)))
+  | add(box(0.6, 0.04, 0.4, at=(4.9, -3.75, 2.72)))
+  | add(box(0.04, 0.6, 0.35, at=(7.46, 1.2, 6.35)))
+  | unwrap() | mat("stucco_patch_d", color=(0.42, 0.38, 0.32), roughness=0.93)
+
+# ---- (2) ENTRY IDENTITY + BILLBOARD DE-HOKEY ----
+# blade sign hanging off the floor-2 soffit between the center door and window bay
+# (x=1.15 clears the room plate at 0.56-0.84 and the casing at 1.305); top sunk
+# 0.02 into the soffit; VACANCY reads top-to-bottom on the +X face, last letter
+# dead and the one before dim: the sign is dying from the bottom up
+blade_board = box(0.12, 1.25, 0.80, at=(1.15, -4.375, 2.90))
+  | unwrap() | mat("metal_rust_dark", color=(0.33, 0.17, 0.1), roughness=0.85)
+
+blade_letters_lit = text3d("V", height=0.085, depth=0.025) | rot(90, 0, 0) | rot(0, 0, 90) | move(1.195, -4.375, 3.18)
+  | add(text3d("A", height=0.085, depth=0.025) | rot(90, 0, 0) | rot(0, 0, 90) | move(1.195, -4.375, 3.08))
+  | add(text3d("C", height=0.085, depth=0.025) | rot(90, 0, 0) | rot(0, 0, 90) | move(1.195, -4.375, 2.98))
+  | add(text3d("A", height=0.085, depth=0.025) | rot(90, 0, 0) | rot(0, 0, 90) | move(1.195, -4.375, 2.88))
+  | add(text3d("N", height=0.085, depth=0.025) | rot(90, 0, 0) | rot(0, 0, 90) | move(1.195, -4.375, 2.78))
+  | unwrap() | mat("neon_warm", color=(0.14, 0.10, 0.05), emissive=(1.0, 0.58, 0.20), emissive_strength=1.7)
+
+blade_letters_dim = text3d("C", height=0.085, depth=0.025) | rot(90, 0, 0) | rot(0, 0, 90) | move(1.195, -4.375, 2.68)
+  | unwrap() | mat("neon_warm_dim", color=(0.12, 0.09, 0.04), emissive=(1.0, 0.58, 0.20), emissive_strength=0.5)
+
+blade_letters_dead = text3d("Y", height=0.085, depth=0.025) | rot(90, 0, 0) | rot(0, 0, 90) | move(1.195, -4.375, 2.58)
+  | unwrap() | mat("glass_dark", color=(0.13, 0.17, 0.19), roughness=0.35, metallic=0.1)
+
+# propaganda bulletin board above the door at -1.7 (clears header 2.175, plate
+# 2.30-2.46, slab soffit 3.28): frame + back poster layer, two front posters at
+# staggered depth, metal glyph seal + lamp hood, warm glow strip under the hood
+bulletin_board = box(1.0, 0.05, 0.72, at=(-1.7, -3.765, 2.86))
+  | add(box(0.62, 0.04, 0.50, at=(-1.75, -3.78, 2.88)))
+  | unwrap() | mat("wood_dark", color=(0.3, 0.22, 0.14), roughness=0.9)
+
+bulletin_posters = box(0.42, 0.07, 0.44, at=(-1.93, -3.815, 2.90))
+  | unwrap() | mat("sign_white", color=(0.68, 0.65, 0.57), roughness=0.85)
+
+# one muted-red propaganda poster for distance legibility (non-emissive, so the
+# red-is-surveillance rule for glow elements still holds)
+bulletin_poster_red = box(0.40, 0.07, 0.46, at=(-1.48, -3.81, 2.82))
+  | unwrap() | mat("poster_red", color=(0.42, 0.15, 0.11), roughness=0.9)
+
+bulletin_metal = cyl(0.07, 0.04, segs=10) | rot(90, 0, 0) | move(-1.93, -3.855, 2.95)
+  | add(box(0.14, 0.04, 0.03, at=(-1.93, -3.855, 2.80)))
+  | add(box(0.34, 0.10, 0.05, at=(-1.7, -3.79, 3.235)))
+  | unwrap() | mat("metal_rust_dark", color=(0.33, 0.17, 0.1), roughness=0.85)
+
+bulletin_glow = box(0.28, 0.06, 0.02, at=(-1.7, -3.81, 3.21))
+  | unwrap() | mat("neon_warm", color=(0.14, 0.10, 0.05), emissive=(1.0, 0.58, 0.20), emissive_strength=1.7)
+
+# end-wall billboard: OBEY is gone, the cyan face stays, now carrying an abstract
+# corporate seal (open ring + crossbar, ring sunk 0.01 into the face) with one
+# dead segment matching the sign neon's dead stub
+billboard_glyph = tube([(7.635, 1.00, 3.40), (7.635, 0.868, 3.718), (7.635, 0.55, 3.85), (7.635, 0.232, 3.718), (7.635, 0.10, 3.40), (7.635, 0.232, 3.082), (7.635, 0.55, 2.95), (7.635, 0.868, 3.082)], r=0.035)
+  | add(box(0.05, 0.96, 0.07, at=(7.625, 0.55, 3.40)))
+  | unwrap() | mat("metal_rust_dark", color=(0.33, 0.17, 0.1), roughness=0.85)
+
+billboard_dead = tube([(7.635, 0.868, 3.082), (7.635, 1.00, 3.40)], r=0.035)
+  | unwrap() | mat("cable_black", color=(0.09, 0.09, 0.1), roughness=0.9)
+
+# ---- (3) LIGHTING COHERENCE ----
+# tight palette: corporate cyan/magenta, warm amber practicals, red for
+# surveillance only. Two amber soffit tubes under the entry-bay walkway (tops
+# sunk 0.01 into the soffit) + one dead tube; gooseneck bulkheads over doors
+# -4.1 and 3.1 sitting in the header/plate gap
+soffit_tubes_lit = box(0.9, 0.07, 0.06, at=(-2.7, -4.4, 3.26))
+  | add(box(0.9, 0.07, 0.06, at=(-0.9, -4.4, 3.26)))
+  | unwrap() | mat("neon_warm", color=(0.14, 0.10, 0.05), emissive=(1.0, 0.58, 0.20), emissive_strength=1.7)
+
+soffit_tube_dead = box(0.9, 0.07, 0.06, at=(1.9, -4.4, 3.26))
+  | unwrap() | mat("glass_dark", color=(0.13, 0.17, 0.19), roughness=0.35, metallic=0.1)
+
+gooseneck_hoods = box(0.18, 0.10, 0.06, at=(-4.1, -3.79, 2.24))
+  | add(box(0.18, 0.10, 0.06, at=(3.1, -3.79, 2.24)))
+  | unwrap() | mat("metal_rust_dark", color=(0.33, 0.17, 0.1), roughness=0.85)
+
+gooseneck_glows = box(0.12, 0.06, 0.02, at=(-4.1, -3.81, 2.21))
+  | add(box(0.12, 0.06, 0.02, at=(3.1, -3.81, 2.21)))
+  | unwrap() | mat("neon_warm", color=(0.14, 0.10, 0.05), emissive=(1.0, 0.58, 0.20), emissive_strength=1.7)

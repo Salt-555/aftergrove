@@ -17242,6 +17242,390 @@
       }
     },
     {
+      "id": "road-n-kit",
+      "name": "modular road surface",
+      "components": {
+        "transform": {
+          "x": 20,
+          "y": 0.076,
+          "z": -14.5,
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "render": {
+          "modelName": "model/road-n-kit",
+          "castShadow": false,
+          "receiveShadow": true,
+          "materialParts": {
+            "road_n_base": "road"
+          },
+          "occBox": {
+            "x0": 16,
+            "x1": 24,
+            "z0": -32,
+            "z1": 3,
+            "y0": 0.076,
+            "y1": 0.096
+          }
+        }
+      }
+    },
+    {
+      "id": "road-s-kit",
+      "name": "modular road surface",
+      "components": {
+        "transform": {
+          "x": 20,
+          "y": 0.076,
+          "z": 54.5,
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "render": {
+          "modelName": "model/road-s-kit",
+          "castShadow": false,
+          "receiveShadow": true,
+          "materialParts": {
+            "road_s_base": "road"
+          },
+          "occBox": {
+            "x0": 16,
+            "x1": 24,
+            "z0": 37,
+            "z1": 72,
+            "y0": 0.076,
+            "y1": 0.096
+          }
+        }
+      }
+    },
+    {
+      "id": "road-w-kit",
+      "name": "modular road surface",
+      "components": {
+        "transform": {
+          "x": -14.5,
+          "y": 0.076,
+          "z": 20,
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "render": {
+          "modelName": "model/road-w-kit",
+          "castShadow": false,
+          "receiveShadow": true,
+          "materialParts": {
+            "road_w_base": "road"
+          },
+          "occBox": {
+            "x0": -32,
+            "x1": 3,
+            "z0": 16,
+            "z1": 24,
+            "y0": 0.076,
+            "y1": 0.096
+          }
+        }
+      }
+    },
+    {
+      "id": "road-e-kit",
+      "name": "modular road surface",
+      "components": {
+        "transform": {
+          "x": 54.5,
+          "y": 0.076,
+          "z": 20,
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "render": {
+          "modelName": "model/road-e-kit",
+          "castShadow": false,
+          "receiveShadow": true,
+          "materialParts": {
+            "road_e_base": "road"
+          },
+          "occBox": {
+            "x0": 37,
+            "x1": 72,
+            "z0": 16,
+            "z1": 24,
+            "y0": 0.076,
+            "y1": 0.096
+          }
+        }
+      }
+    },
+    {
+      "id": "ring-n-kit",
+      "name": "modular road surface",
+      "components": {
+        "transform": {
+          "x": 20,
+          "y": 0.076,
+          "z": 6,
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "render": {
+          "modelName": "model/ring-n-kit",
+          "castShadow": false,
+          "receiveShadow": true,
+          "materialParts": {
+            "ring_n_base": "road"
+          },
+          "occBox": {
+            "x0": 9,
+            "x1": 31,
+            "z0": 3,
+            "z1": 9,
+            "y0": 0.076,
+            "y1": 0.096
+          }
+        }
+      }
+    },
+    {
+      "id": "ring-s-kit",
+      "name": "modular road surface",
+      "components": {
+        "transform": {
+          "x": 20,
+          "y": 0.076,
+          "z": 34,
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "render": {
+          "modelName": "model/ring-s-kit",
+          "castShadow": false,
+          "receiveShadow": true,
+          "materialParts": {
+            "ring_s_base": "road"
+          },
+          "occBox": {
+            "x0": 9,
+            "x1": 31,
+            "z0": 31,
+            "z1": 37,
+            "y0": 0.076,
+            "y1": 0.096
+          }
+        }
+      }
+    },
+    {
+      "id": "ring-w-kit",
+      "name": "modular road surface",
+      "components": {
+        "transform": {
+          "x": 6,
+          "y": 0.076,
+          "z": 20,
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "render": {
+          "modelName": "model/ring-w-kit",
+          "castShadow": false,
+          "receiveShadow": true,
+          "materialParts": {
+            "ring_w_base": "road"
+          },
+          "occBox": {
+            "x0": 3,
+            "x1": 9,
+            "z0": 9,
+            "z1": 31,
+            "y0": 0.076,
+            "y1": 0.096
+          }
+        }
+      }
+    },
+    {
+      "id": "ring-e-kit",
+      "name": "modular road surface",
+      "components": {
+        "transform": {
+          "x": 34,
+          "y": 0.076,
+          "z": 20,
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "render": {
+          "modelName": "model/ring-e-kit",
+          "castShadow": false,
+          "receiveShadow": true,
+          "materialParts": {
+            "ring_e_base": "road"
+          },
+          "occBox": {
+            "x0": 31,
+            "x1": 37,
+            "z0": 9,
+            "z1": 31,
+            "y0": 0.076,
+            "y1": 0.096
+          }
+        }
+      }
+    },
+    {
+      "id": "ring-nw-kit",
+      "name": "modular road surface",
+      "components": {
+        "transform": {
+          "x": 6,
+          "y": 0.076,
+          "z": 6,
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "render": {
+          "modelName": "model/ring-nw-kit",
+          "castShadow": false,
+          "receiveShadow": true,
+          "materialParts": {
+            "ring_nw_base": "road"
+          },
+          "occBox": {
+            "x0": 3,
+            "x1": 9,
+            "z0": 3,
+            "z1": 9,
+            "y0": 0.076,
+            "y1": 0.096
+          }
+        }
+      }
+    },
+    {
+      "id": "ring-ne-kit",
+      "name": "modular road surface",
+      "components": {
+        "transform": {
+          "x": 34,
+          "y": 0.076,
+          "z": 6,
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "render": {
+          "modelName": "model/ring-ne-kit",
+          "castShadow": false,
+          "receiveShadow": true,
+          "materialParts": {
+            "ring_ne_base": "road"
+          },
+          "occBox": {
+            "x0": 31,
+            "x1": 37,
+            "z0": 3,
+            "z1": 9,
+            "y0": 0.076,
+            "y1": 0.096
+          }
+        }
+      }
+    },
+    {
+      "id": "ring-sw-kit",
+      "name": "modular road surface",
+      "components": {
+        "transform": {
+          "x": 6,
+          "y": 0.076,
+          "z": 34,
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "render": {
+          "modelName": "model/ring-sw-kit",
+          "castShadow": false,
+          "receiveShadow": true,
+          "materialParts": {
+            "ring_sw_base": "road"
+          },
+          "occBox": {
+            "x0": 3,
+            "x1": 9,
+            "z0": 31,
+            "z1": 37,
+            "y0": 0.076,
+            "y1": 0.096
+          }
+        }
+      }
+    },
+    {
+      "id": "ring-se-kit",
+      "name": "modular road surface",
+      "components": {
+        "transform": {
+          "x": 34,
+          "y": 0.076,
+          "z": 34,
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "render": {
+          "modelName": "model/ring-se-kit",
+          "castShadow": false,
+          "receiveShadow": true,
+          "materialParts": {
+            "ring_se_base": "road"
+          },
+          "occBox": {
+            "x0": 31,
+            "x1": 37,
+            "z0": 31,
+            "z1": 37,
+            "y0": 0.076,
+            "y1": 0.096
+          }
+        }
+      }
+    },
+    {
       "id": "lane-w",
       "name": "lane-w (service lane)",
       "components": {
@@ -17818,6 +18202,50 @@
           "modelName": "model/woodwork_sculta",
           "castShadow": true,
           "receiveShadow": true,
+          "materialParts": {
+            "pad": "concrete",
+            "walls": "stucco",
+            "rear_wall_infill": "stucco",
+            "side_infill": "stucco",
+            "roof": "wood_planks",
+            "roof_rafters": "dark_wood",
+            "stovepipe": "rust_metal",
+            "stovepipe_cap": "rust_metal",
+            "bay_posts": "wood_planks",
+            "header": "dark_wood",
+            "awning": "canvas_tan",
+            "awning_posts": "wood_planks",
+            "awning_brackets": "dark_wood",
+            "awning_fascia": "dark_wood",
+            "sign_plate": "dark_wood",
+            "sign_text": "stripe",
+            "wall_trim": "dark_wood",
+            "side_door": "dark_wood",
+            "door_frame": "dark_wood",
+            "bench_top": "wood_planks",
+            "bench_legs": "dark_wood",
+            "bench_shelf": "dark_wood",
+            "tool_board": "dark_wood",
+            "lumber_a": "wood_planks",
+            "lumber_b": "wood_planks",
+            "sawhorse_top": "dark_wood",
+            "sawhorse_legs": "dark_wood",
+            "workpiece": "wood_planks",
+            "leanto_roof": "rust_metal",
+            "leanto_rafters": "dark_wood",
+            "leanto_posts": "wood_planks",
+            "lumber_rack_frame": "dark_wood",
+            "lumber_rack_boards": "wood_planks",
+            "scrap_metal": "rust_metal",
+            "scrap_wood": "wood_planks",
+            "display_table_top": "wood_planks",
+            "display_table_legs": "dark_wood",
+            "display_vase": "canvas_red",
+            "display_chair_seat": "wood_planks",
+            "display_chair_legs": "dark_wood",
+            "display_chair_back": "dark_wood",
+            "display_chair_cushion": "canvas_teal"
+          },
           "occBox": {
             "x0": 43.75,
             "x1": 56.25,
@@ -20390,7 +20818,7 @@
       "components": {
         "transform": {
           "x": 20,
-          "y": 0.085,
+          "y": 0.106,
           "z": 4,
           "scale": [
             3,
@@ -20417,7 +20845,7 @@
       "components": {
         "transform": {
           "x": 20,
-          "y": 0.085,
+          "y": 0.106,
           "z": 5,
           "scale": [
             3,
@@ -20444,7 +20872,7 @@
       "components": {
         "transform": {
           "x": 20,
-          "y": 0.085,
+          "y": 0.106,
           "z": 6,
           "scale": [
             3,
@@ -20471,7 +20899,7 @@
       "components": {
         "transform": {
           "x": 20,
-          "y": 0.085,
+          "y": 0.106,
           "z": 7,
           "scale": [
             3,
@@ -20498,7 +20926,7 @@
       "components": {
         "transform": {
           "x": 20,
-          "y": 0.085,
+          "y": 0.106,
           "z": 8,
           "scale": [
             3,
@@ -20525,7 +20953,7 @@
       "components": {
         "transform": {
           "x": 20,
-          "y": 0.085,
+          "y": 0.106,
           "z": 32,
           "scale": [
             3,
@@ -20552,7 +20980,7 @@
       "components": {
         "transform": {
           "x": 20,
-          "y": 0.085,
+          "y": 0.106,
           "z": 33,
           "scale": [
             3,
@@ -20579,7 +21007,7 @@
       "components": {
         "transform": {
           "x": 20,
-          "y": 0.085,
+          "y": 0.106,
           "z": 34,
           "scale": [
             3,
@@ -20606,7 +21034,7 @@
       "components": {
         "transform": {
           "x": 20,
-          "y": 0.085,
+          "y": 0.106,
           "z": 35,
           "scale": [
             3,
@@ -20633,7 +21061,7 @@
       "components": {
         "transform": {
           "x": 20,
-          "y": 0.085,
+          "y": 0.106,
           "z": 36,
           "scale": [
             3,
@@ -20660,7 +21088,7 @@
       "components": {
         "transform": {
           "x": 4,
-          "y": 0.085,
+          "y": 0.106,
           "z": 20,
           "scale": [
             0.5,
@@ -20687,7 +21115,7 @@
       "components": {
         "transform": {
           "x": 5,
-          "y": 0.085,
+          "y": 0.106,
           "z": 20,
           "scale": [
             0.5,
@@ -20714,7 +21142,7 @@
       "components": {
         "transform": {
           "x": 6,
-          "y": 0.085,
+          "y": 0.106,
           "z": 20,
           "scale": [
             0.5,
@@ -20741,7 +21169,7 @@
       "components": {
         "transform": {
           "x": 7,
-          "y": 0.085,
+          "y": 0.106,
           "z": 20,
           "scale": [
             0.5,
@@ -20768,7 +21196,7 @@
       "components": {
         "transform": {
           "x": 8,
-          "y": 0.085,
+          "y": 0.106,
           "z": 20,
           "scale": [
             0.5,
@@ -20795,7 +21223,7 @@
       "components": {
         "transform": {
           "x": 32,
-          "y": 0.085,
+          "y": 0.106,
           "z": 20,
           "scale": [
             0.5,
@@ -20822,7 +21250,7 @@
       "components": {
         "transform": {
           "x": 33,
-          "y": 0.085,
+          "y": 0.106,
           "z": 20,
           "scale": [
             0.5,
@@ -20849,7 +21277,7 @@
       "components": {
         "transform": {
           "x": 34,
-          "y": 0.085,
+          "y": 0.106,
           "z": 20,
           "scale": [
             0.5,
@@ -20876,7 +21304,7 @@
       "components": {
         "transform": {
           "x": 35,
-          "y": 0.085,
+          "y": 0.106,
           "z": 20,
           "scale": [
             0.5,
@@ -20903,7 +21331,7 @@
       "components": {
         "transform": {
           "x": 36,
-          "y": 0.085,
+          "y": 0.106,
           "z": 20,
           "scale": [
             0.5,
@@ -20930,7 +21358,7 @@
       "components": {
         "transform": {
           "x": 28.5,
-          "y": 0.085,
+          "y": 0.106,
           "z": 32,
           "scale": [
             3,
@@ -20957,7 +21385,7 @@
       "components": {
         "transform": {
           "x": 28.5,
-          "y": 0.085,
+          "y": 0.106,
           "z": 33,
           "scale": [
             3,
@@ -20984,7 +21412,7 @@
       "components": {
         "transform": {
           "x": 28.5,
-          "y": 0.085,
+          "y": 0.106,
           "z": 34,
           "scale": [
             3,
@@ -21011,7 +21439,7 @@
       "components": {
         "transform": {
           "x": 28.5,
-          "y": 0.085,
+          "y": 0.106,
           "z": 35,
           "scale": [
             3,
@@ -21038,7 +21466,7 @@
       "components": {
         "transform": {
           "x": 28.5,
-          "y": 0.085,
+          "y": 0.106,
           "z": 36,
           "scale": [
             3,
@@ -23247,222 +23675,6 @@
       }
     },
     {
-      "id": "bb-s-post1",
-      "name": "billboard post",
-      "components": {
-        "transform": {
-          "x": 13,
-          "y": 1.5,
-          "z": 46.4,
-          "scale": [
-            0.2,
-            3,
-            0.2
-          ],
-          "rot": {
-            "x": 0,
-            "y": 1.5707963267948966,
-            "z": 0
-          }
-        },
-        "render": {
-          "mesh": "box",
-          "material": "pole",
-          "castShadow": true,
-          "receiveShadow": true
-        }
-      }
-    },
-    {
-      "id": "bb-s-post2",
-      "name": "billboard post",
-      "components": {
-        "transform": {
-          "x": 13,
-          "y": 1.5,
-          "z": 43.6,
-          "scale": [
-            0.2,
-            3,
-            0.2
-          ],
-          "rot": {
-            "x": 0,
-            "y": 1.5707963267948966,
-            "z": 0
-          }
-        },
-        "render": {
-          "mesh": "box",
-          "material": "pole",
-          "castShadow": true,
-          "receiveShadow": true
-        }
-      }
-    },
-    {
-      "id": "bb-s-frame",
-      "name": "billboard frame",
-      "components": {
-        "transform": {
-          "x": 12.9,
-          "y": 3.2,
-          "z": 45,
-          "scale": [
-            3.6,
-            2,
-            0.1
-          ],
-          "rot": {
-            "x": 0,
-            "y": 1.5707963267948966,
-            "z": 0
-          }
-        },
-        "render": {
-          "mesh": "box",
-          "material": "dark_wood",
-          "castShadow": true,
-          "receiveShadow": true
-        }
-      }
-    },
-    {
-      "id": "bb-s-sign",
-      "name": "billboard",
-      "components": {
-        "transform": {
-          "x": 13,
-          "y": 3.2,
-          "z": 45,
-          "scale": [
-            3.4,
-            1.8,
-            0.15
-          ],
-          "rot": {
-            "x": 0,
-            "y": 1.5707963267948966,
-            "z": 0
-          }
-        },
-        "render": {
-          "mesh": "box",
-          "material": "canvas_tan",
-          "castShadow": true,
-          "receiveShadow": true
-        }
-      }
-    },
-    {
-      "id": "bb-e-post1",
-      "name": "billboard post",
-      "components": {
-        "transform": {
-          "x": 38.6,
-          "y": 1.5,
-          "z": 13,
-          "scale": [
-            0.2,
-            3,
-            0.2
-          ],
-          "rot": {
-            "x": 0,
-            "y": 0,
-            "z": 0
-          }
-        },
-        "render": {
-          "mesh": "box",
-          "material": "pole",
-          "castShadow": true,
-          "receiveShadow": true
-        }
-      }
-    },
-    {
-      "id": "bb-e-post2",
-      "name": "billboard post",
-      "components": {
-        "transform": {
-          "x": 41.4,
-          "y": 1.5,
-          "z": 13,
-          "scale": [
-            0.2,
-            3,
-            0.2
-          ],
-          "rot": {
-            "x": 0,
-            "y": 0,
-            "z": 0
-          }
-        },
-        "render": {
-          "mesh": "box",
-          "material": "pole",
-          "castShadow": true,
-          "receiveShadow": true
-        }
-      }
-    },
-    {
-      "id": "bb-e-frame",
-      "name": "billboard frame",
-      "components": {
-        "transform": {
-          "x": 40,
-          "y": 3.2,
-          "z": 12.9,
-          "scale": [
-            3.6,
-            2,
-            0.1
-          ],
-          "rot": {
-            "x": 0,
-            "y": 0,
-            "z": 0
-          }
-        },
-        "render": {
-          "mesh": "box",
-          "material": "dark_wood",
-          "castShadow": true,
-          "receiveShadow": true
-        }
-      }
-    },
-    {
-      "id": "bb-e-sign",
-      "name": "billboard",
-      "components": {
-        "transform": {
-          "x": 40,
-          "y": 3.2,
-          "z": 13,
-          "scale": [
-            3.4,
-            1.8,
-            0.15
-          ],
-          "rot": {
-            "x": 0,
-            "y": 0,
-            "z": 0
-          }
-        },
-        "render": {
-          "mesh": "box",
-          "material": "canvas_tan",
-          "castShadow": true,
-          "receiveShadow": true
-        }
-      }
-    },
-    {
       "id": "hs-xs-fp0",
       "name": "fence post",
       "components": {
@@ -24116,7 +24328,7 @@
       "components": {
         "transform": {
           "x": 11,
-          "y": 0.0925,
+          "y": 0.1135,
           "z": 6,
           "scale": [
             2.4,
@@ -24143,7 +24355,7 @@
       "components": {
         "transform": {
           "x": 14,
-          "y": 0.0925,
+          "y": 0.1135,
           "z": 6,
           "scale": [
             2.4,
@@ -24170,7 +24382,7 @@
       "components": {
         "transform": {
           "x": 26,
-          "y": 0.0925,
+          "y": 0.1135,
           "z": 6,
           "scale": [
             2.4,
@@ -24197,7 +24409,7 @@
       "components": {
         "transform": {
           "x": 29,
-          "y": 0.0925,
+          "y": 0.1135,
           "z": 6,
           "scale": [
             2.4,
@@ -24224,7 +24436,7 @@
       "components": {
         "transform": {
           "x": 11,
-          "y": 0.0925,
+          "y": 0.1135,
           "z": 34,
           "scale": [
             2.4,
@@ -24251,7 +24463,7 @@
       "components": {
         "transform": {
           "x": 14,
-          "y": 0.0925,
+          "y": 0.1135,
           "z": 34,
           "scale": [
             2.4,
@@ -24278,7 +24490,7 @@
       "components": {
         "transform": {
           "x": 25.5,
-          "y": 0.0925,
+          "y": 0.1135,
           "z": 34,
           "scale": [
             2.4,
@@ -24305,7 +24517,7 @@
       "components": {
         "transform": {
           "x": 6,
-          "y": 0.0925,
+          "y": 0.1135,
           "z": 11,
           "scale": [
             0.24,
@@ -24332,7 +24544,7 @@
       "components": {
         "transform": {
           "x": 6,
-          "y": 0.0925,
+          "y": 0.1135,
           "z": 14,
           "scale": [
             0.24,
@@ -24359,7 +24571,7 @@
       "components": {
         "transform": {
           "x": 6,
-          "y": 0.0925,
+          "y": 0.1135,
           "z": 26,
           "scale": [
             0.24,
@@ -24386,7 +24598,7 @@
       "components": {
         "transform": {
           "x": 6,
-          "y": 0.0925,
+          "y": 0.1135,
           "z": 29,
           "scale": [
             0.24,
@@ -24413,7 +24625,7 @@
       "components": {
         "transform": {
           "x": 34,
-          "y": 0.0925,
+          "y": 0.1135,
           "z": 11,
           "scale": [
             0.24,
@@ -24440,7 +24652,7 @@
       "components": {
         "transform": {
           "x": 34,
-          "y": 0.0925,
+          "y": 0.1135,
           "z": 14,
           "scale": [
             0.24,
@@ -24467,7 +24679,7 @@
       "components": {
         "transform": {
           "x": 34,
-          "y": 0.0925,
+          "y": 0.1135,
           "z": 26,
           "scale": [
             0.24,
@@ -24494,7 +24706,7 @@
       "components": {
         "transform": {
           "x": 34,
-          "y": 0.0925,
+          "y": 0.1135,
           "z": 29,
           "scale": [
             0.24,
@@ -24521,7 +24733,7 @@
       "components": {
         "transform": {
           "x": 20,
-          "y": 0.0925,
+          "y": 0.1135,
           "z": -28,
           "scale": [
             0.24,
@@ -24548,7 +24760,7 @@
       "components": {
         "transform": {
           "x": 20,
-          "y": 0.0925,
+          "y": 0.1135,
           "z": -22,
           "scale": [
             0.24,
@@ -24575,7 +24787,7 @@
       "components": {
         "transform": {
           "x": 20,
-          "y": 0.0925,
+          "y": 0.1135,
           "z": -16,
           "scale": [
             0.24,
@@ -24602,7 +24814,7 @@
       "components": {
         "transform": {
           "x": 20,
-          "y": 0.0925,
+          "y": 0.1135,
           "z": -10,
           "scale": [
             0.24,
@@ -24629,7 +24841,7 @@
       "components": {
         "transform": {
           "x": 20,
-          "y": 0.0925,
+          "y": 0.1135,
           "z": -4,
           "scale": [
             0.24,
@@ -24656,7 +24868,7 @@
       "components": {
         "transform": {
           "x": 20,
-          "y": 0.0925,
+          "y": 0.1135,
           "z": -1,
           "scale": [
             0.24,
@@ -24683,7 +24895,7 @@
       "components": {
         "transform": {
           "x": 20,
-          "y": 0.0925,
+          "y": 0.1135,
           "z": 42,
           "scale": [
             0.24,
@@ -24710,7 +24922,7 @@
       "components": {
         "transform": {
           "x": 20,
-          "y": 0.0925,
+          "y": 0.1135,
           "z": 48,
           "scale": [
             0.24,
@@ -24737,7 +24949,7 @@
       "components": {
         "transform": {
           "x": 20,
-          "y": 0.0925,
+          "y": 0.1135,
           "z": 54,
           "scale": [
             0.24,
@@ -24764,7 +24976,7 @@
       "components": {
         "transform": {
           "x": 20,
-          "y": 0.0925,
+          "y": 0.1135,
           "z": 60,
           "scale": [
             0.24,
@@ -24791,7 +25003,7 @@
       "components": {
         "transform": {
           "x": 20,
-          "y": 0.0925,
+          "y": 0.1135,
           "z": 66,
           "scale": [
             0.24,
@@ -24818,7 +25030,7 @@
       "components": {
         "transform": {
           "x": 20,
-          "y": 0.0925,
+          "y": 0.1135,
           "z": 70,
           "scale": [
             0.24,
@@ -24845,7 +25057,7 @@
       "components": {
         "transform": {
           "x": -28,
-          "y": 0.0925,
+          "y": 0.1135,
           "z": 20,
           "scale": [
             2.4,
@@ -24872,7 +25084,7 @@
       "components": {
         "transform": {
           "x": -22,
-          "y": 0.0925,
+          "y": 0.1135,
           "z": 20,
           "scale": [
             2.4,
@@ -24899,7 +25111,7 @@
       "components": {
         "transform": {
           "x": -16,
-          "y": 0.0925,
+          "y": 0.1135,
           "z": 20,
           "scale": [
             2.4,
@@ -24926,7 +25138,7 @@
       "components": {
         "transform": {
           "x": -10,
-          "y": 0.0925,
+          "y": 0.1135,
           "z": 20,
           "scale": [
             2.4,
@@ -24953,7 +25165,7 @@
       "components": {
         "transform": {
           "x": -4,
-          "y": 0.0925,
+          "y": 0.1135,
           "z": 20,
           "scale": [
             2.4,
@@ -24980,7 +25192,7 @@
       "components": {
         "transform": {
           "x": -1,
-          "y": 0.0925,
+          "y": 0.1135,
           "z": 20,
           "scale": [
             2.4,
@@ -25007,7 +25219,7 @@
       "components": {
         "transform": {
           "x": 42,
-          "y": 0.0925,
+          "y": 0.1135,
           "z": 20,
           "scale": [
             2.4,
@@ -25034,7 +25246,7 @@
       "components": {
         "transform": {
           "x": 48,
-          "y": 0.0925,
+          "y": 0.1135,
           "z": 20,
           "scale": [
             2.4,
@@ -25061,7 +25273,7 @@
       "components": {
         "transform": {
           "x": 54,
-          "y": 0.0925,
+          "y": 0.1135,
           "z": 20,
           "scale": [
             2.4,
@@ -25088,7 +25300,7 @@
       "components": {
         "transform": {
           "x": 60,
-          "y": 0.0925,
+          "y": 0.1135,
           "z": 20,
           "scale": [
             2.4,
@@ -25115,7 +25327,7 @@
       "components": {
         "transform": {
           "x": 66,
-          "y": 0.0925,
+          "y": 0.1135,
           "z": 20,
           "scale": [
             2.4,
@@ -25142,7 +25354,7 @@
       "components": {
         "transform": {
           "x": 70,
-          "y": 0.0925,
+          "y": 0.1135,
           "z": 20,
           "scale": [
             2.4,
@@ -25169,7 +25381,7 @@
       "components": {
         "transform": {
           "x": 20,
-          "y": 0.0925,
+          "y": 0.1135,
           "z": 1.5,
           "scale": [
             7.2,
@@ -25196,7 +25408,7 @@
       "components": {
         "transform": {
           "x": 20,
-          "y": 0.0925,
+          "y": 0.1135,
           "z": 38.5,
           "scale": [
             7.2,
@@ -25223,7 +25435,7 @@
       "components": {
         "transform": {
           "x": 1.5,
-          "y": 0.0925,
+          "y": 0.1135,
           "z": 20,
           "scale": [
             0.3,
@@ -25250,7 +25462,7 @@
       "components": {
         "transform": {
           "x": 38.5,
-          "y": 0.0925,
+          "y": 0.1135,
           "z": 20,
           "scale": [
             0.3,

@@ -1,0 +1,5 @@
+# Recessed ring joint
+# Spike 001: 6 m ring modules, Z-up metres.
+units("m")
+joint = box(0.12, 6, 0.05, at=(0, 0, 0.04))
+  | mat("road_joint", color=(0.075, 0.085, 0.095), roughness=1.0)

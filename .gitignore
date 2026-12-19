@@ -45,6 +45,8 @@ dist/
 Thumbs.db
 # Wall kit generated sources (regenerable from the tracked driver)
 tools/sculta/wall_kit/
+# Modular road kit generated sources and renders
+tools/sculta/road_kit/
 
 # Lot-fill model outputs (regenerable from the tracked .sculta sources)
 tools/sculta/fills/*.glb

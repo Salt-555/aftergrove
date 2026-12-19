@@ -281,6 +281,126 @@
         "addedBy": "auto-sync",
         "addedAt": "2026-12-18T22:26:44.358Z"
       }
+    },
+    "model/road-n-kit": {
+      "kind": "model",
+      "src": "assets/models/road-n-kit.glb",
+      "format": "glb",
+      "hash": null,
+      "provenance": {
+        "addedBy": "auto-sync",
+        "addedAt": "2026-12-18T23:28:45.410Z"
+      }
+    },
+    "model/road-s-kit": {
+      "kind": "model",
+      "src": "assets/models/road-s-kit.glb",
+      "format": "glb",
+      "hash": null,
+      "provenance": {
+        "addedBy": "auto-sync",
+        "addedAt": "2026-12-18T23:28:45.714Z"
+      }
+    },
+    "model/road-w-kit": {
+      "kind": "model",
+      "src": "assets/models/road-w-kit.glb",
+      "format": "glb",
+      "hash": null,
+      "provenance": {
+        "addedBy": "auto-sync",
+        "addedAt": "2026-12-18T23:28:45.980Z"
+      }
+    },
+    "model/road-e-kit": {
+      "kind": "model",
+      "src": "assets/models/road-e-kit.glb",
+      "format": "glb",
+      "hash": null,
+      "provenance": {
+        "addedBy": "auto-sync",
+        "addedAt": "2026-12-18T23:28:46.305Z"
+      }
+    },
+    "model/ring-n-kit": {
+      "kind": "model",
+      "src": "assets/models/ring-n-kit.glb",
+      "format": "glb",
+      "hash": null,
+      "provenance": {
+        "addedBy": "auto-sync",
+        "addedAt": "2026-12-18T23:28:46.603Z"
+      }
+    },
+    "model/ring-s-kit": {
+      "kind": "model",
+      "src": "assets/models/ring-s-kit.glb",
+      "format": "glb",
+      "hash": null,
+      "provenance": {
+        "addedBy": "auto-sync",
+        "addedAt": "2026-12-18T23:28:46.902Z"
+      }
+    },
+    "model/ring-w-kit": {
+      "kind": "model",
+      "src": "assets/models/ring-w-kit.glb",
+      "format": "glb",
+      "hash": null,
+      "provenance": {
+        "addedBy": "auto-sync",
+        "addedAt": "2026-12-18T23:28:47.202Z"
+      }
+    },
+    "model/ring-e-kit": {
+      "kind": "model",
+      "src": "assets/models/ring-e-kit.glb",
+      "format": "glb",
+      "hash": null,
+      "provenance": {
+        "addedBy": "auto-sync",
+        "addedAt": "2026-12-18T23:28:47.505Z"
+      }
+    },
+    "model/ring-nw-kit": {
+      "kind": "model",
+      "src": "assets/models/ring-nw-kit.glb",
+      "format": "glb",
+      "hash": null,
+      "provenance": {
+        "addedBy": "auto-sync",
+        "addedAt": "2026-12-18T23:28:47.803Z"
+      }
+    },
+    "model/ring-ne-kit": {
+      "kind": "model",
+      "src": "assets/models/ring-ne-kit.glb",
+      "format": "glb",
+      "hash": null,
+      "provenance": {
+        "addedBy": "auto-sync",
+        "addedAt": "2026-12-18T23:28:47.985Z"
+      }
+    },
+    "model/ring-sw-kit": {
+      "kind": "model",
+      "src": "assets/models/ring-sw-kit.glb",
+      "format": "glb",
+      "hash": null,
+      "provenance": {
+        "addedBy": "auto-sync",
+        "addedAt": "2026-12-18T23:28:48.387Z"
+      }
+    },
+    "model/ring-se-kit": {
+      "kind": "model",
+      "src": "assets/models/ring-se-kit.glb",
+      "format": "glb",
+      "hash": null,
+      "provenance": {
+        "addedBy": "auto-sync",
+        "addedAt": "2026-12-18T23:28:48.714Z"
+      }
     }
   }
 }

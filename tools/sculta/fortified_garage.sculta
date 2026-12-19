@@ -52,6 +52,20 @@ shop_ribs_left = [box(0.06, 0.07, 4.1, at=(-4.51, y, 2.15)) for y in (-2.7, -2.1
 shop_ribs_right = [box(0.06, 0.07, 4.1, at=(4.51, y, 2.15)) for y in (-2.7, -2.1, -1.5, -0.9, -0.3, 0.3, 0.9, 1.5, 2.1, 2.7)]
   | unwrap() | mat("metal_gray", color=(0.43, 0.45, 0.46), roughness=0.7, metallic=0.3)
 
+# Compact repair-station hose reel on the right wall. The drum axis is X;
+# the hose coils outside the flanges and drops to a nozzle clear of the wall.
+hose_reel_mount = [box(0.12, 0.42, 0.42, at=(4.56, -0.6, 1.8)), cyl(0.055, 0.30, segs=8, axis=x, at=(4.62, -0.6, 1.8))]
+  | unwrap() | mat("metal_gray", color=(0.43, 0.45, 0.46), roughness=0.7, metallic=0.3)
+
+hose_reel = [cyl(0.16, 0.16, segs=12, axis=x, at=(4.68, -0.6, 1.8)), cyl(0.22, 0.035, segs=12, axis=x, at=(4.60, -0.6, 1.8)), cyl(0.22, 0.035, segs=12, axis=x, at=(4.76, -0.6, 1.8))]
+  | unwrap() | mat("metal_blue", color=(0.3, 0.38, 0.46), roughness=0.72, metallic=0.32)
+
+hose_coil = tube([(4.68 + i * 0.012, -0.6 + 0.25 * cos(i * pi / 4), 1.8 + 0.25 * sin(i * pi / 4)) for i in range(17)], r=0.025)
+  | unwrap() | mat("tire_black", color=(0.11, 0.11, 0.11), roughness=0.95)
+
+hose_tail = [tube([(4.86, -0.35, 1.8), (4.90, -0.35, 1.55), (4.90, -0.60, 1.35)], r=0.025), cyl(0.035, 0.24, segs=6, at=(4.90, -0.60, 1.25)), cone(0.05, 0.025, 0.12, segs=6, at=(4.90, -0.60, 1.10))]
+  | unwrap() | mat("tire_black", color=(0.11, 0.11, 0.11), roughness=0.95)
+
 # scavenged patch panels: front patches thin in Y, side patches thin in X;
 # tilt = rot about own origin BEFORE move (rot pivots world origin)
 shop_patches = [box(0.9, 0.05, 0.7) | rot(0, 0, 2) | move(-3.4, -3.02, 1.1), box(0.6, 0.05, 0.9) | move(2.1, -3.02, 3.6), box(1.1, 0.05, 0.5) | rot(0, 0, -3) | move(-1.2, -3.02, 0.55), box(0.05, 0.7, 0.6) | move(-4.52, 1.6, 3.3), box(0.05, 0.5, 0.8) | rot(0, 0, 4) | move(4.52, -1.8, 1.2)]
@@ -90,14 +104,15 @@ main_sign_board = box(3.7, 0.14, 1.05, at=(0, -3.03, 3.72))
   | unwrap() | mat("metal_rust_dark", color=(0.33, 0.17, 0.1), roughness=0.85)
 
 # text3d: x/z-centered on move point, extrudes -Y. Board front face y=-3.10.
-main_sign_text = text3d("REPAIRS", height=0.55, depth=0.07)
-  | rot(90, 0, 0) | move(0, -3.08, 3.72)
+# Two-line wordmark keeps the brand readable at town distance.
+main_sign_text = [text3d("RUSTLINE", height=0.40, depth=0.07) | rot(90, 0, 0) | move(0, -3.08, 3.93), text3d("GARAGE", height=0.40, depth=0.07) | rot(90, 0, 0) | move(0, -3.08, 3.47)]
   | unwrap() | mat("sign_white", color=(0.68, 0.65, 0.57), roughness=0.8)
 
-side_sign_boards = [box(0.85, 0.08, 0.45, at=(2.55, -3.05, 3.55)), box(0.85, 0.08, 0.45, at=(3.5, -3.05, 3.55))]
+# Slightly wider service boards give the larger lettering a clean margin.
+side_sign_boards = [box(1.0, 0.08, 0.45, at=(2.45, -3.05, 3.55)), box(1.0, 0.08, 0.45, at=(3.55, -3.05, 3.55))]
   | unwrap() | mat("sign_white", color=(0.68, 0.65, 0.57), roughness=0.8)
 
-side_sign_texts = [text3d("OIL", height=0.2, depth=0.05) | rot(90, 0, 0) | move(2.55, -3.07, 3.55), text3d("TIRES", height=0.2, depth=0.05) | rot(90, 0, 0) | move(3.5, -3.07, 3.55)]
+side_sign_texts = [text3d("OIL", height=0.30, depth=0.05) | rot(90, 0, 0) | move(2.45, -3.07, 3.55), text3d("TIRES", height=0.22, depth=0.05) | rot(90, 0, 0) | move(3.55, -3.07, 3.55)]
   | unwrap() | mat("trim_red", color=(0.5, 0.17, 0.12), roughness=0.7)
 
 # ============================================================ UTILITIES ON WALL
@@ -179,7 +194,7 @@ awning_tarp = sheet([[(0.8, -0.5, 7.3), (2.55, -0.5, 7.22), (4.3, -0.5, 7.3)], [
 awning_poles = [cyl(0.045, 1.97, segs=8, at=(0.85, -2.3, 5.53)), cyl(0.045, 1.97, segs=8, at=(4.25, -2.3, 5.53))]
   | unwrap() | mat("metal_rust", color=(0.47, 0.26, 0.14), roughness=0.82, metallic=0.28)
 
-chimney = [cyl(0.09, 1.35, segs=8, at=(3.7, 2.45, 8.35)), cone(0.15, 0.03, 0.12, segs=8, at=(3.7, 2.45, 9.08))]
+chimney = [cyl(0.09, 1.35, segs=8, at=(1.0, 2.55, 8.35)), cyl(0.25, 0.07, segs=8, at=(1.0, 2.55, 9.02)), cone(0.24, 0.04, 0.16, segs=8, at=(1.0, 2.55, 9.12))]
   | unwrap() | mat("metal_rust_dark", color=(0.33, 0.17, 0.1), roughness=0.85)
 
 antenna_mast = [cyl(0.045, 3.5, segs=6, at=(3.9, 2.6, 9.7)), box(1.15, 0.05, 0.05, at=(3.9, 2.6, 10.65)), box(0.05, 0.8, 0.05, at=(3.9, 2.6, 11.0)), box(0.7, 0.04, 0.04, at=(3.9, 2.6, 9.9))]
@@ -339,5 +354,5 @@ stump = cyl(0.34, 0.4, segs=8, at=(-7.9, -4.7, 0.2))
 utility_pole = [cyl(0.11, 6.6, segs=8, at=(-8.2, -7.8, 3.3)), box(0.1, 1.35, 0.1, at=(-8.2, -7.8, 6.15)), cyl(0.16, 0.42, segs=8, at=(-8.02, -7.8, 5.35)), cyl(0.045, 0.12, segs=6, at=(-8.2, -8.35, 6.26)), cyl(0.045, 0.12, segs=6, at=(-8.2, -7.25, 6.26))]
   | unwrap() | mat("wood_dark", color=(0.3, 0.22, 0.14), roughness=0.9)
 
-power_wires = [tube([(-8.2, -8.35, 6.3), (-5.2, -7.0, 5.15), (-1.8, -5.4, 4.4), (1.6, -4.0, 3.9), (4.3, -3.14, 3.62)], r=0.03), tube([(-8.2, -7.25, 6.3), (-5.2, -6.0, 5.2), (-1.8, -4.5, 4.45), (1.6, -3.4, 3.95), (4.3, -3.0, 3.66)], r=0.03)]
+power_wires = [tube([(-8.2, -8.35, 6.3), (-5.2, -7.0, 5.6), (-1.8, -5.4, 5.2), (1.6, -4.0, 4.9), (4.3, -3.10, 4.62)], r=0.03), tube([(-8.2, -7.25, 6.3), (-5.2, -6.0, 5.7), (-1.8, -4.5, 5.3), (1.6, -3.4, 5.0), (4.3, -3.10, 4.72)], r=0.03)]
   | unwrap() | mat("wire_dark", color=(0.14, 0.14, 0.14), roughness=0.6)

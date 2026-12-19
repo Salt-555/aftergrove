@@ -1,0 +1,4 @@
+OK [8.65ms] parts=1
+- joint: V=8 F=6 WT=ok NM=0 B=0 g=0 vol=0.036 bbox=[-0.06,-3.00,0.01]..[0.06,3.00,0.07] size=[0.12,6.00,0.05]
+  tags: back(1) bottom(1) front(1) left(1) right(1) top(1)
+diff: +joint (vol=0.036)
