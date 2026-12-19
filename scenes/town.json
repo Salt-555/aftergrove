@@ -23675,6 +23675,222 @@
       }
     },
     {
+      "id": "bb-s-post1",
+      "name": "billboard post",
+      "components": {
+        "transform": {
+          "x": 13,
+          "y": 1.5,
+          "z": 46.4,
+          "scale": [
+            0.2,
+            3,
+            0.2
+          ],
+          "rot": {
+            "x": 0,
+            "y": 1.5707963267948966,
+            "z": 0
+          }
+        },
+        "render": {
+          "mesh": "box",
+          "material": "pole",
+          "castShadow": true,
+          "receiveShadow": true
+        }
+      }
+    },
+    {
+      "id": "bb-s-post2",
+      "name": "billboard post",
+      "components": {
+        "transform": {
+          "x": 13,
+          "y": 1.5,
+          "z": 43.6,
+          "scale": [
+            0.2,
+            3,
+            0.2
+          ],
+          "rot": {
+            "x": 0,
+            "y": 1.5707963267948966,
+            "z": 0
+          }
+        },
+        "render": {
+          "mesh": "box",
+          "material": "pole",
+          "castShadow": true,
+          "receiveShadow": true
+        }
+      }
+    },
+    {
+      "id": "bb-s-frame",
+      "name": "billboard frame",
+      "components": {
+        "transform": {
+          "x": 12.9,
+          "y": 3.2,
+          "z": 45,
+          "scale": [
+            3.6,
+            2,
+            0.1
+          ],
+          "rot": {
+            "x": 0,
+            "y": 1.5707963267948966,
+            "z": 0
+          }
+        },
+        "render": {
+          "mesh": "box",
+          "material": "dark_wood",
+          "castShadow": true,
+          "receiveShadow": true
+        }
+      }
+    },
+    {
+      "id": "bb-s-sign",
+      "name": "billboard",
+      "components": {
+        "transform": {
+          "x": 13,
+          "y": 3.2,
+          "z": 45,
+          "scale": [
+            3.4,
+            1.8,
+            0.15
+          ],
+          "rot": {
+            "x": 0,
+            "y": 1.5707963267948966,
+            "z": 0
+          }
+        },
+        "render": {
+          "mesh": "box",
+          "material": "canvas_tan",
+          "castShadow": true,
+          "receiveShadow": true
+        }
+      }
+    },
+    {
+      "id": "bb-e-post1",
+      "name": "billboard post",
+      "components": {
+        "transform": {
+          "x": 38.6,
+          "y": 1.5,
+          "z": 13,
+          "scale": [
+            0.2,
+            3,
+            0.2
+          ],
+          "rot": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          }
+        },
+        "render": {
+          "mesh": "box",
+          "material": "pole",
+          "castShadow": true,
+          "receiveShadow": true
+        }
+      }
+    },
+    {
+      "id": "bb-e-post2",
+      "name": "billboard post",
+      "components": {
+        "transform": {
+          "x": 41.4,
+          "y": 1.5,
+          "z": 13,
+          "scale": [
+            0.2,
+            3,
+            0.2
+          ],
+          "rot": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          }
+        },
+        "render": {
+          "mesh": "box",
+          "material": "pole",
+          "castShadow": true,
+          "receiveShadow": true
+        }
+      }
+    },
+    {
+      "id": "bb-e-frame",
+      "name": "billboard frame",
+      "components": {
+        "transform": {
+          "x": 40,
+          "y": 3.2,
+          "z": 12.9,
+          "scale": [
+            3.6,
+            2,
+            0.1
+          ],
+          "rot": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          }
+        },
+        "render": {
+          "mesh": "box",
+          "material": "dark_wood",
+          "castShadow": true,
+          "receiveShadow": true
+        }
+      }
+    },
+    {
+      "id": "bb-e-sign",
+      "name": "billboard",
+      "components": {
+        "transform": {
+          "x": 40,
+          "y": 3.2,
+          "z": 13,
+          "scale": [
+            3.4,
+            1.8,
+            0.15
+          ],
+          "rot": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          }
+        },
+        "render": {
+          "mesh": "box",
+          "material": "canvas_tan",
+          "castShadow": true,
+          "receiveShadow": true
+        }
+      }
+    },
+    {
       "id": "hs-xs-fp0",
       "name": "fence post",
       "components": {
